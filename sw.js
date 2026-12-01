@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isbus-pwa-v5';
+const CACHE_NAME = 'isbus-pwa-v5-safearea';
 const APP_SHELL = [
   './',
   './index.html',
