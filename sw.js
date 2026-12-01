@@ -1,9 +1,12 @@
-const CACHE_NAME = 'isbus-pwa-v6-pixelperfect';
+const CACHE_NAME = 'isbus-pwa-v7-icons';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

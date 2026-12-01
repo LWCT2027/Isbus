@@ -14,7 +14,8 @@
   <meta name="apple-mobile-web-app-title" content="Isbus" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="sv_SE" />
   <meta property="og:site_name" content="Isbus" />
@@ -109,17 +110,17 @@
       --safe-right: env(safe-area-inset-right, 0px);
     }
 
-    /* Extra luft i toppen & botten när appen öppnas som webapp från hemskärmen */
+    /* Finjusterad luft i toppen & botten när appen öppnas som webapp från hemskärmen */
     @media (display-mode: standalone) {
       :root {
-        --safe-top: calc(max(env(safe-area-inset-top, 0px), 26px) + 12px);
-        --safe-bottom: calc(max(env(safe-area-inset-bottom, 0px), 18px) + 10px);
+        --safe-top: max(calc(env(safe-area-inset-top, 0px) + 22px), 58px);
+        --safe-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
       }
     }
 
     html.is-standalone {
-      --safe-top: calc(max(env(safe-area-inset-top, 0px), 26px) + 12px);
-      --safe-bottom: calc(max(env(safe-area-inset-bottom, 0px), 18px) + 10px);
+      --safe-top: max(calc(env(safe-area-inset-top, 0px) + 22px), 58px);
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
     }
 
     [data-theme="dark"] {
@@ -330,7 +331,7 @@
       font-weight: 700;
     }
 
-    /* Mobil (<768px): Fast Bottenmeny vid tummen med pixel-perfect luft över hem-strecket */
+    /* Mobil (<768px): Fast Bottenmeny tätt och snyggt ovanför hem-strecket */
     .mobile-bottom-nav {
       position: fixed;
       bottom: 0;
@@ -340,10 +341,10 @@
       background-color: var(--nav-bg);
       border-top: 1px solid var(--nav-border);
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
-      padding-top: 8px;
+      padding-top: 6px;
       padding-left: calc(10px + var(--safe-left));
       padding-right: calc(10px + var(--safe-right));
-      padding-bottom: calc(10px + var(--safe-bottom));
+      padding-bottom: calc(4px + var(--safe-bottom));
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
@@ -919,7 +920,7 @@
       min-height: 100vh;
       min-height: 100dvh;
       background-color: var(--bg-canvas);
-      padding-bottom: calc(100px + var(--safe-bottom));
+      padding-bottom: calc(84px + var(--safe-bottom));
     }
 
     @media (min-width: 768px) {
