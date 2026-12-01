@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isbus-pwa-v5-safearea';
+const CACHE_NAME = 'isbus-pwa-v6-pixelperfect';
 const APP_SHELL = [
   './',
   './index.html',
@@ -40,12 +40,10 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
 
-      // Navigationsförfrågningar: nätverk först med snabb offline-fallback till cache
       if (req.mode === 'navigate') {
         return networkFetch.then((res) => res || cached || caches.match('./index.html'));
       }
 
-      // Resurser (Poppins, Lucide, QR, ikoner): cache först + uppdatera i bakgrunden
       return cached || networkFetch;
     })
   );
