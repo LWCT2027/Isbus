@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isbus-pwa-v7-icons';
+const CACHE_NAME = 'isbus-pwa-v8-prod';
 const APP_SHELL = [
   './',
   './index.html',

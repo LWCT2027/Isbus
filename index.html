@@ -404,6 +404,11 @@
       color: #FFFFFF;
     }
 
+    .mobile-nav-badge.is-alert {
+      background-color: #DC2626;
+      color: #FFFFFF;
+    }
+
     /* Sammanhållna kort & solida knappar */
     .card {
       background-color: var(--bg-surface);
@@ -1027,9 +1032,16 @@
       display: none;
     }
 
+    .show-on-xs {
+      display: inline;
+    }
+
     @media (min-width: 440px) {
       .hide-on-xs {
         display: inline;
+      }
+      .show-on-xs {
+        display: none;
       }
     }
 
@@ -1406,6 +1418,7 @@
         birthYearFilter: 'all',
         drillCategoryFilter: 'Alla',
         sharpeningFilter: 'all',
+        sharpeningSearchQuery: '',
         swappingPlayerId: null,
         rinkSideMode: false,
         rinkFullscreenMode: false,
@@ -2234,23 +2247,27 @@
     function encodeShareSnapshot(activeCode, compactForQr = false) {
       const idToIndex = new Map(state.players.map((p, idx) => [p.id, idx]));
       const compactBuddies = state.buddyPairs
+        .map((gr) => (Array.isArray(gr) ? gr.map((id) => idToIndex.get(id)).filter((idx) => Number.isInteger(idx)) : []))
+        .filter((gr) => gr.length >= 2);
+      const compactAvoid = (state.avoidPairs || [])
         .map(([a, b]) => [idToIndex.get(a), idToIndex.get(b)])
         .filter(([iA, iB]) => Number.isInteger(iA) && Number.isInteger(iB));
 
       const payload = {
-        v: 1,
+        v: 2,
         c: activeCode,
         s: state.sortMode,
         r: state.stationRotationOffset || 0,
         p: state.players.map((p) => (
           compactForQr
-            ? [p.name, p.birthYear, p.level || 1, p.experience || 1, p.present ? 1 : 0]
-            : [p.name, p.birthYear, p.level || 1, p.experience || 1, p.present ? 1 : 0, p.icePhone || '']
+            ? [p.name, p.birthYear, p.level || 1, p.experience || 1, p.present ? 1 : 0, '', p.isGoalie ? 1 : 0]
+            : [p.name, p.birthYear, p.level || 1, p.experience || 1, p.present ? 1 : 0, p.icePhone || '', p.isGoalie ? 1 : 0, p.coachNote || '']
         )),
         cl: state.colors.filter((col) => col.active).map((col) => [
           col.id, col.name, col.hex, col.darkHex || '#334155', col.textHex || '#FFFFFF', col.isLight ? 1 : 0
         ]),
         b: compactBuddies,
+        av: compactAvoid,
         pr: [
           state.practice.name || 'Passplan',
           state.practice.discoMode ? 1 : 0,
@@ -2475,8 +2492,13 @@
       const pKey = ['P1', 'P2', 'P3', 'ÖT'].includes(state.shots.period) ? state.shots.period : 'P1';
       if (!state.shots.periodShots) state.shots.periodShots = createEmptyPeriodMap();
       const currentTotal = side === 'home' ? state.shots.homeCount : state.shots.awayCount;
+      const currentGoals = side === 'home' ? state.shots.homeGoals : state.shots.awayGoals;
       if (currentTotal <= 0) {
         showToast('Redan 0 skott för detta lag.');
+        return;
+      }
+      if (currentTotal <= currentGoals) {
+        showToast('Använd Ångra för att ta bort registrerade mål.');
         return;
       }
       triggerHaptic(10);
@@ -2879,6 +2901,25 @@
       showToast('Sparat pass togs bort.');
     }
 
+    function handleCopyPracticePlan() {
+      const totalMins = state.practice.zones.reduce((sum, z) => sum + (Number(z.minutes) || 0), 0);
+      const lines = [
+        `PASSPLAN — ${(state.practice.name || 'Träningspass').toUpperCase()} (${totalMins} min)`,
+        `Datum: ${new Date().toLocaleDateString('sv-SE')}`,
+        ''
+      ];
+      state.practice.zones.forEach((z, idx) => {
+        const d = getDrillById(z.drillId);
+        const jerseys = getJerseyColorsAtZoneIndex(idx);
+        const jText = jerseys.length > 0 ? ` [${jerseys.map((c) => c.name).join(', ')}]` : '';
+        lines.push(`${idx + 1}. ${z.name} (${z.minutes} min)${jText}`);
+        lines.push(`   Övning: ${d.title} (${d.category}, ${d.ages})`);
+        if (z.note || d.coachTip) lines.push(`   Tips: ${z.note || d.coachTip}`);
+        lines.push('');
+      });
+      copyTextToClipboard(lines.join('\n'), 'Passplanen kopierad för ledarchatten!');
+    }
+
     function applyJerseyPreset(presetKey) {
       triggerHaptic(15);
       const ensureBaseColor = (id, fallbackDef) => {
@@ -3273,6 +3314,9 @@
         present: item.present
       }));
       state.players = created;
+      state.manualOverrides = {};
+      state.avoidPairs = [];
+      state.sharpening.records = {};
       // Lägg även in ett exempel på Kompis-lås & några slipdatum så användaren ser funktionerna direkt
       if (created.length >= 8) {
         state.buddyPairs = [[created[5].id, created[7].id]]; // Alma & Signe
@@ -3333,6 +3377,8 @@
           state.players = [];
           state.manualOverrides = {};
           state.buddyPairs = [];
+          state.avoidPairs = [];
+          state.sharpening.records = {};
           confirmDialog = null;
           saveState();
           renderApp();
@@ -3620,7 +3666,9 @@
         level: Number(row[2]) || 1,
         experience: Number(row[3]) || 1,
         present: Boolean(row[4]),
-        icePhone: typeof row[5] === 'string' ? row[5] : ''
+        icePhone: typeof row[5] === 'string' ? row[5] : '',
+        isGoalie: Boolean(row[6]),
+        coachNote: typeof row[7] === 'string' ? row[7] : ''
       }));
 
       state.players = importedPlayers;
@@ -3631,9 +3679,14 @@
 
       if (Array.isArray(pkg.b)) {
         state.buddyPairs = pkg.b
-          .map(([iA, iB]) => [importedPlayers[iA]?.id, importedPlayers[iB]?.id])
-          .filter(([idA, idB]) => idA && idB && idA !== idB);
+          .map((gr) => (Array.isArray(gr) ? gr.map((idx) => importedPlayers[idx]?.id).filter(Boolean) : []))
+          .filter((gr) => gr.length >= 2);
       }
+      state.avoidPairs = Array.isArray(pkg.av)
+        ? pkg.av
+            .map(([iA, iB]) => [importedPlayers[iA]?.id, importedPlayers[iB]?.id])
+            .filter(([idA, idB]) => idA && idB && idA !== idB)
+        : [];
 
       if (Array.isArray(pkg.cl) && pkg.cl.length > 0) {
         const sharedColors = pkg.cl.map((c, idx) => ({
@@ -3700,14 +3753,15 @@
     function getNavDefinitions() {
       const presentCount = getPresentPlayers().length;
       const totalCount = state.players.length;
-      const queueCount = state.players.filter((p) => getSkateStatus(p.id).needsAction).length;
+      const urgentCount = state.players.filter((p) => getSkateStatus(p.id).code === 'red').length;
+      const totalShots = state.shots.homeCount + state.shots.awayCount;
       return [
-        { id: 'attendance', icon: 'check-square', label: 'Närvaro', shortLabel: 'Närvaro', badge: `${presentCount}/${totalCount}` },
-        { id: 'groups', icon: 'shirt', label: 'Grupper', shortLabel: 'Grupper', badge: `${getActiveColors().length}` },
-        { id: 'practice', icon: 'clipboard-list', label: 'Passplan', shortLabel: 'Passplan', badge: '60m' },
-        { id: 'manage', icon: 'share-2', label: 'Lag & Delning', shortLabel: 'Lag/QR', badge: '' },
-        { id: 'shots', icon: 'target', label: 'Skott', shortLabel: 'Skott', badge: `${state.shots.homeCount + state.shots.awayCount}` },
-        { id: 'sharpening', icon: 'wrench', label: 'Slipning', shortLabel: 'Slipning', badge: queueCount > 0 ? `${queueCount}` : '' }
+        { id: 'attendance', icon: 'check-square', label: 'Närvaro', shortLabel: 'Närvaro', badge: `${presentCount}/${totalCount}`, isAlert: false },
+        { id: 'groups', icon: 'shirt', label: 'Grupper', shortLabel: 'Grupper', badge: '', isAlert: false },
+        { id: 'practice', icon: 'clipboard-list', label: 'Passplan', shortLabel: 'Passplan', badge: '', isAlert: false },
+        { id: 'manage', icon: 'share-2', label: 'Lag & Delning', shortLabel: 'Lag/QR', badge: '', isAlert: false },
+        { id: 'shots', icon: 'target', label: 'Skott', shortLabel: 'Skott', badge: totalShots > 0 ? `${totalShots}` : '', isAlert: false },
+        { id: 'sharpening', icon: 'wrench', label: 'Slipning', shortLabel: 'Slipning', badge: urgentCount > 0 ? `${urgentCount}` : '', isAlert: urgentCount > 0 }
       ];
     }
 
@@ -3770,6 +3824,7 @@
                   style="padding:8px 11px;min-height:40px;font-size:12px;background:${state.activeStep === 'manage' ? '#0284C7' : 'rgba(2,132,199,0.28)'};color:#FFFFFF;border-color:${state.activeStep === 'manage' ? '#38BDF8' : 'rgba(56,189,248,0.35)'};"
                 >
                   <i data-lucide="qr-code" style="width:15px;height:15px;"></i>
+                  <span class="show-on-xs">Lag</span>
                   <span class="hide-on-xs t-nums">${state.teamCode ? escapeHtml(state.teamCode) : 'Lag & QR'}</span>
                 </button>
               </div>
@@ -3816,7 +3871,7 @@
               >
                 <i data-lucide="${t.icon}" style="width:20px;height:20px;"></i>
                 <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${escapeHtml(t.shortLabel)}</span>
-                ${t.badge ? `<span class="mobile-nav-badge t-nums" data-mob-badge="${t.id}">${escapeHtml(t.badge)}</span>` : ''}
+                ${t.badge ? `<span class="mobile-nav-badge t-nums ${t.isAlert ? 'is-alert' : ''}" data-mob-badge="${t.id}">${escapeHtml(t.badge)}</span>` : ''}
               </button>
             `;
           }).join('')}
@@ -3988,7 +4043,7 @@
                         title="ICE Föräldrakontakt: ${escapeHtml(player.icePhone)}"
                         aria-label="Ring vårdnadshavare för ${escapeHtml(player.name)} (${escapeHtml(player.icePhone)})"
                         class="btn"
-                        style="padding:8px 10px;min-height:40px;background:var(--accent-ice-soft);color:var(--accent-ice);border-color:rgba(2,132,199,0.28);"
+                        style="padding:8px 10px;min-height:40px;background:var(--accent-ice-soft);color:var(--accent-ice-dark);border-color:rgba(2,132,199,0.28);"
                       >
                         <i data-lucide="phone-call" style="width:16px;height:16px;"></i>
                       </a>`
@@ -4100,7 +4155,7 @@
                   <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
                   <span>Bocka ur alla</span>
                 </button>
-                <button type="button" id="step1-check-all-btn" class="btn" style="padding:8px 12px;font-size:12.5px;background:var(--accent-ice-soft);color:var(--accent-ice);">
+                <button type="button" id="step1-check-all-btn" class="btn" style="padding:8px 12px;font-size:12.5px;background:var(--accent-ice-soft);color:var(--accent-ice-dark);">
                   <i data-lucide="check-check" style="width:15px;height:15px;"></i>
                   <span>Markera alla</span>
                 </button>
@@ -4237,7 +4292,7 @@
                 <span class="t-nums" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-muted);">
                   Aktiva tröjfärger (${activeColors.length})
                 </span>
-                <button type="button" id="step2-go-manage-btn" style="background:none;border:none;padding:0;min-height:0;font-size:12.5px;font-weight:700;color:var(--accent-ice);text-decoration:underline;cursor:pointer;">
+                <button type="button" id="step2-go-manage-btn" style="background:none;border:none;padding:0;min-height:0;font-size:12.5px;font-weight:700;color:var(--accent-ice-dark);text-decoration:underline;cursor:pointer;">
                   Fler tröjor &amp; paket
                 </button>
               </div>
@@ -4338,10 +4393,10 @@
                             style="width:100%;min-height:38px;padding:7px 14px;border:none;border-bottom:1px solid var(--border-subtle);background:var(--bg-subtle);color:var(--ink-secondary);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;cursor:pointer;text-align:left;"
                           >
                             <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
-                              <i data-lucide="map-pin" style="width:14px;height:14px;color:var(--accent-ice);flex-shrink:0;"></i>
+                              <i data-lucide="map-pin" style="width:14px;height:14px;color:var(--accent-ice-dark);flex-shrink:0;"></i>
                               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Nu på: <strong style="color:var(--ink-primary);">${escapeHtml(group.assignedZone.name)}</strong></span>
                             </span>
-                            <span style="font-size:11px;color:var(--accent-ice);flex-shrink:0;">${group.assignedDrill ? escapeHtml(group.assignedDrill.title.slice(0, 18)) : 'Passplan'} →</span>
+                            <span style="font-size:11px;color:var(--accent-ice-dark);flex-shrink:0;">${group.assignedDrill ? escapeHtml(group.assignedDrill.title.slice(0, 18)) : 'Passplan'} →</span>
                           </button>`
                         : ''
                       }
@@ -4361,7 +4416,7 @@
                                         ${p.isGoalie ? `<span class="badge" style="background:var(--accent-purple-soft);color:var(--accent-purple-dark);font-weight:800;">MV</span>` : ''}
                                         ${p.isBuddy
                                           ? `<span class="badge" style="background:var(--accent-amber-soft);color:var(--accent-amber-dark);" title="Kompis-lås med ${escapeHtml(p.buddyName)}">
-                                              <i data-lucide="link-2" style="width:11px;height:11px;"></i> Par: ${escapeHtml(p.buddyName.split(' ')[0])}
+                                              <i data-lucide="link-2" style="width:11px;height:11px;"></i> ${escapeHtml(p.buddyName)}
                                             </span>`
                                           : ''
                                         }
@@ -4710,6 +4765,10 @@
                   <i data-lucide="dices" style="width:17px;height:17px;"></i>
                   <span>Slumpa 60 min</span>
                 </button>
+                <button type="button" id="practice-copy-plan-btn" class="btn btn-emerald">
+                  <i data-lucide="copy" style="width:16px;height:16px;"></i>
+                  <span>Kopiera pass</span>
+                </button>
                 <button type="button" id="practice-save-custom-btn" class="btn btn-soft">
                   <i data-lucide="bookmark-plus" style="width:16px;height:16px;"></i>
                   <span>Spara pass</span>
@@ -4970,7 +5029,7 @@
             <!-- Snabbpaket med ett klick -->
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px;">
               <button type="button" data-jersey-preset="4stations" class="btn btn-soft" style="justify-content:flex-start;text-align:left;padding:11px 13px;">
-                <i data-lucide="layout-grid" style="width:17px;height:17px;color:var(--accent-ice);flex-shrink:0;"></i>
+                <i data-lucide="layout-grid" style="width:17px;height:17px;color:var(--accent-ice-dark);flex-shrink:0;"></i>
                 <div>
                   <div style="font-size:13px;font-weight:700;color:var(--ink-primary);">4 stationer</div>
                   <div style="font-size:11.5px;font-weight:500;color:var(--ink-secondary);">Röd, Blå, Gul &amp; Vit</div>
@@ -4978,7 +5037,7 @@
               </button>
 
               <button type="button" data-jersey-preset="2match" class="btn btn-soft" style="justify-content:flex-start;text-align:left;padding:11px 13px;">
-                <i data-lucide="swords" style="width:17px;height:17px;color:var(--accent-emerald);flex-shrink:0;"></i>
+                <i data-lucide="swords" style="width:17px;height:17px;color:var(--accent-emerald-dark);flex-shrink:0;"></i>
                 <div>
                   <div style="font-size:13px;font-weight:700;color:var(--ink-primary);">Match 2 lag</div>
                   <div style="font-size:11.5px;font-weight:500;color:var(--ink-secondary);">Röd mot Vit</div>
@@ -4986,7 +5045,7 @@
               </button>
 
               <button type="button" data-jersey-preset="3groups" class="btn btn-soft" style="justify-content:flex-start;text-align:left;padding:11px 13px;">
-                <i data-lucide="users" style="width:17px;height:17px;color:var(--accent-amber);flex-shrink:0;"></i>
+                <i data-lucide="users" style="width:17px;height:17px;color:var(--accent-amber-dark);flex-shrink:0;"></i>
                 <div>
                   <div style="font-size:13px;font-weight:700;color:var(--ink-primary);">3 grupper</div>
                   <div style="font-size:11.5px;font-weight:500;color:var(--ink-secondary);">Röd, Blå &amp; Gul</div>
@@ -5476,6 +5535,21 @@
             `
             }
 
+            ${state.shots.history.length > 0
+              ? (() => {
+                  const lastEv = state.shots.history[state.shots.history.length - 1];
+                  const teamLbl = lastEv.side === 'home'
+                    ? ((state.shots.homeName || '').trim() || 'Hemmalag')
+                    : ((state.shots.awayName || '').trim() || 'Bortalag');
+                  const evLbl = lastEv.type === 'goal' ? '+1 Mål (inkl. skott)' : '+1 Skott';
+                  return `<div class="t-nums" style="font-size:12px;color:var(--ink-muted);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+                    <span>Senaste: <strong style="color:var(--ink-primary);">${evLbl}</strong> — ${escapeHtml(teamLbl)} (${escapeHtml(lastEv.period)})</span>
+                    <span>${state.shots.history.length} händelser</span>
+                  </div>`;
+                })()
+              : ''
+            }
+
             <!-- Skottfördelningsmätare (solida färger) -->
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="t-nums" style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-secondary);">
@@ -5495,9 +5569,10 @@
     /* ==========================================================================
        FLIK 6: SLIPNING MED TRAFIKLJUS & MATERIALARFILTER ("ATT SLIPA NU")
        ========================================================================== */
-    function renderSharpeningTab() {
+    function renderSharpeningListMarkup() {
       const hollows = ['10 mm (3/8")', '11 mm', '13 mm (1/2")', '14 mm', '16 mm (5/8")'];
       const todayIso = getTodayIso();
+      const q = (state.sharpeningSearchQuery || '').trim().toLowerCase();
       const sortedAll = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'sv'));
       const enriched = sortedAll.map((p) => ({
         player: p,
@@ -5505,18 +5580,137 @@
         rec: state.sharpening.records[p.id] || {}
       }));
 
+      const visibleItems = enriched.filter((item) => {
+        if (state.sharpeningFilter === 'queue' && !item.status.needsAction) return false;
+        if (state.sharpeningFilter === 'fresh' && item.status.needsAction) return false;
+        if (!q) return true;
+        return (
+          item.player.name.toLowerCase().includes(q) ||
+          String(item.player.birthYear).includes(q) ||
+          (item.rec.skateSize || '').toLowerCase().includes(q) ||
+          (item.rec.note || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (visibleItems.length === 0) {
+        return `
+          <div class="card empty-state-box">
+            <p style="margin:0;font-size:15.5px;font-weight:800;color:var(--ink-primary);">
+              ${state.players.length === 0
+                ? 'Inga barn inlagda i truppen ännu'
+                : (q ? 'Inget barn matchar sökningen i sliprummet' : (state.sharpeningFilter === 'queue' ? 'Snyggt! Inga skridskor står i slipkön just nu' : 'Inga skridskor matchar filtret'))}
+            </p>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--ink-secondary);">
+              ${state.players.length === 0
+                ? 'Lägg till barn under Närvaro så dyker deras skridskor upp här automatiskt.'
+                : 'Rensa sökningen eller byt filter ovan för att visa hela truppen.'}
+            </p>
+          </div>
+        `;
+      }
+
+      return `
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,348px),1fr));gap:12px;">
+          ${visibleItems.map(({ player, status, rec }) => {
+            const hollowVal = rec.hollow || state.sharpening.defaultHollow;
+            const skateSizeVal = rec.skateSize || '';
+            const sharpenCount = Number(rec.sharpenCount) || 0;
+            const noteVal = rec.note || '';
+            const doneToday = (rec.lastSharpenedIso || rec.lastSharpened) === todayIso && !rec.urgentFlag;
+            const isUrgent = Boolean(rec.urgentFlag);
+
+            return `
+              <div class="card-compact" style="display:flex;flex-direction:column;gap:10px;border-left:4px solid ${status.dotColor};">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                      <span style="width:10px;height:10px;border-radius:999px;background:${status.dotColor};display:inline-block;flex-shrink:0;"></span>
+                      <span style="font-size:15px;font-weight:800;color:var(--ink-primary);">${escapeHtml(player.name)}</span>
+                      <span class="badge t-nums" style="background:${status.badgeBg};color:${status.badgeText};">${escapeHtml(status.label)}</span>
+                    </div>
+                    <div class="t-nums" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">
+                      Född ${player.birthYear} • ${escapeHtml(status.subLabel)}${sharpenCount > 0 ? ` • Slipat ${sharpenCount} ggr` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                  <button
+                    type="button"
+                    data-mark-sharpened="${player.id}"
+                    class="btn ${doneToday ? 'btn-emerald' : 'btn-soft'}"
+                    style="flex:1;min-width:155px;padding:8px 12px;min-height:42px;font-size:12.5px;"
+                  >
+                    <i data-lucide="check" style="width:15px;height:15px;"></i>
+                    <span>${doneToday ? 'Slipat idag!' : 'Markera slipat idag'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-flag-skate="${player.id}"
+                    title="Flagga direkt vid isen om spelaren halkar med slöa skenor"
+                    class="btn ${isUrgent ? 'btn-coral' : 'btn-soft-coral'}"
+                    style="padding:8px 11px;min-height:42px;font-size:12px;"
+                  >
+                    <i data-lucide="flag" style="width:14px;height:14px;"></i>
+                    <span>${isUrgent ? 'Flaggad!' : 'Behöver slipas'}</span>
+                  </button>
+                </div>
+
+                <div class="sharp-fields-grid">
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Skåldjup</label>
+                    <select data-sharp-hollow="${player.id}" class="input-field" style="min-height:38px;padding:6px 10px;font-size:12.5px;">
+                      ${hollows.map((h) => `<option value="${escapeHtml(h)}" ${hollowVal === h ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Storlek / Profil</label>
+                    <input
+                      type="text"
+                      data-sharp-size="${player.id}"
+                      value="${escapeHtml(skateSizeVal)}"
+                      placeholder="T.ex. 34 / 2Y"
+                      class="input-field"
+                      style="min-height:38px;padding:6px 10px;font-size:12.5px;"
+                    />
+                  </div>
+                  <div class="sharp-note-col">
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Notering i sliprummet</label>
+                    <input
+                      type="text"
+                      data-sharp-note="${player.id}"
+                      value="${escapeHtml(noteVal)}"
+                      placeholder="T.ex. hack i höger skena..."
+                      class="input-field"
+                      style="min-height:38px;padding:6px 10px;font-size:12.5px;"
+                    />
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function updateSharpeningSubtreeOnly() {
+      const listEl = document.getElementById('sharp-list-container');
+      if (listEl) listEl.innerHTML = renderSharpeningListMarkup();
+      const clearBtn = document.getElementById('sharp-search-clear-btn');
+      if (clearBtn) clearBtn.style.display = state.sharpeningSearchQuery ? 'inline-flex' : 'none';
+      refreshLucideIcons();
+    }
+
+    function renderSharpeningTab() {
+      const hollows = ['10 mm (3/8")', '11 mm', '13 mm (1/2")', '14 mm', '16 mm (5/8")'];
+      const enriched = state.players.map((p) => ({ status: getSkateStatus(p.id) }));
       const queueCount = enriched.filter((x) => x.status.needsAction).length;
       const freshCount = enriched.filter((x) => !x.status.needsAction).length;
 
-      const visibleItems = enriched.filter((item) => {
-        if (state.sharpeningFilter === 'queue') return item.status.needsAction;
-        if (state.sharpeningFilter === 'fresh') return !item.status.needsAction;
-        return true;
-      });
-
       return `
         <section style="display:flex;flex-direction:column;gap:16px;">
-          <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="display:flex;flex-direction:column;gap:13px;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <h2 style="margin:0;font-size:clamp(18px,2.2vw,21px);font-weight:800;color:var(--ink-primary);">
@@ -5539,7 +5733,28 @@
               </div>
             </div>
 
-            <!-- Snabbfilter för materialaren (samma rena segmented-bar som i Närvaro) -->
+            <div style="position:relative;">
+              <i data-lucide="search" style="width:18px;height:18px;position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-muted);pointer-events:none;"></i>
+              <input
+                type="search"
+                id="sharp-search-input"
+                value="${escapeHtml(state.sharpeningSearchQuery || '')}"
+                placeholder="Sök spelare, storlek eller slipnotering..."
+                autocomplete="off"
+                class="input-field"
+                style="padding-left:40px;padding-right:42px;"
+              />
+              <button
+                type="button"
+                id="sharp-search-clear-btn"
+                aria-label="Rensa slip-sökning"
+                class="search-clear-btn"
+                style="display:${state.sharpeningSearchQuery ? 'inline-flex' : 'none'};"
+              >
+                <i data-lucide="x" style="width:15px;height:15px;"></i>
+              </button>
+            </div>
+
             <div class="segmented-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));">
               <button type="button" data-sharp-filter="all" class="segmented-btn t-nums ${state.sharpeningFilter === 'all' ? 'is-active' : ''}">
                 Alla (${enriched.length})
@@ -5553,101 +5768,9 @@
             </div>
           </div>
 
-          ${visibleItems.length === 0
-            ? `<div class="card empty-state-box">
-                <p style="margin:0;font-size:15.5px;font-weight:800;color:var(--ink-primary);">
-                  ${state.players.length === 0
-                    ? 'Inga barn inlagda i truppen ännu'
-                    : (state.sharpeningFilter === 'queue' ? 'Snyggt! Inga skridskor står i slipkön just nu' : 'Inga skridskor matchar filtret')}
-                </p>
-                <p style="margin:6px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  ${state.players.length === 0
-                    ? 'Lägg till barn under Närvaro så dyker deras skridskor upp här automatiskt.'
-                    : 'Byt filter ovan för att visa hela truppen.'}
-                </p>
-              </div>`
-            : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,348px),1fr));gap:12px;">
-                ${visibleItems.map(({ player, status, rec }) => {
-                  const hollowVal = rec.hollow || state.sharpening.defaultHollow;
-                  const skateSizeVal = rec.skateSize || '';
-                  const sharpenCount = Number(rec.sharpenCount) || 0;
-                  const noteVal = rec.note || '';
-                  const doneToday = (rec.lastSharpenedIso || rec.lastSharpened) === todayIso && !rec.urgentFlag;
-                  const isUrgent = Boolean(rec.urgentFlag);
-
-                  return `
-                    <div class="card-compact" style="display:flex;flex-direction:column;gap:10px;border-left:4px solid ${status.dotColor};">
-                      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-                        <div style="min-width:0;">
-                          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                            <span style="width:10px;height:10px;border-radius:999px;background:${status.dotColor};display:inline-block;flex-shrink:0;"></span>
-                            <span style="font-size:15px;font-weight:800;color:var(--ink-primary);">${escapeHtml(player.name)}</span>
-                            <span class="badge t-nums" style="background:${status.badgeBg};color:${status.badgeText};">${escapeHtml(status.label)}</span>
-                          </div>
-                          <div class="t-nums" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">
-                            Född ${player.birthYear} • ${escapeHtml(status.subLabel)}${sharpenCount > 0 ? ` • Slipat ${sharpenCount} ggr` : ''}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div style="display:flex;flex-wrap:wrap;gap:7px;">
-                        <button
-                          type="button"
-                          data-mark-sharpened="${player.id}"
-                          class="btn ${doneToday ? 'btn-emerald' : 'btn-soft'}"
-                          style="flex:1;min-width:155px;padding:8px 12px;min-height:42px;font-size:12.5px;"
-                        >
-                          <i data-lucide="check" style="width:15px;height:15px;"></i>
-                          <span>${doneToday ? 'Slipat idag!' : 'Markera slipat idag'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          data-flag-skate="${player.id}"
-                          title="Flagga direkt vid isen om spelaren halkar med slöa skenor"
-                          class="btn ${isUrgent ? 'btn-coral' : 'btn-soft-coral'}"
-                          style="padding:8px 11px;min-height:42px;font-size:12px;"
-                        >
-                          <i data-lucide="flag" style="width:14px;height:14px;"></i>
-                          <span>${isUrgent ? 'Flaggad!' : 'Behöver slipas'}</span>
-                        </button>
-                      </div>
-
-                      <div class="sharp-fields-grid">
-                        <div>
-                          <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Skåldjup</label>
-                          <select data-sharp-hollow="${player.id}" class="input-field" style="min-height:38px;padding:6px 10px;font-size:12.5px;">
-                            ${hollows.map((h) => `<option value="${escapeHtml(h)}" ${hollowVal === h ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
-                          </select>
-                        </div>
-                        <div>
-                          <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Storlek / Profil</label>
-                          <input
-                            type="text"
-                            data-sharp-size="${player.id}"
-                            value="${escapeHtml(skateSizeVal)}"
-                            placeholder="T.ex. 34 / 2Y"
-                            class="input-field"
-                            style="min-height:38px;padding:6px 10px;font-size:12.5px;"
-                          />
-                        </div>
-                        <div class="sharp-note-col">
-                          <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Notering i sliprummet</label>
-                          <input
-                            type="text"
-                            data-sharp-note="${player.id}"
-                            value="${escapeHtml(noteVal)}"
-                            placeholder="T.ex. hack i höger skena..."
-                            class="input-field"
-                            style="min-height:38px;padding:6px 10px;font-size:12.5px;"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>`
-          }
+          <div id="sharp-list-container">
+            ${renderSharpeningListMarkup()}
+          </div>
         </section>
       `;
     }
@@ -5750,7 +5873,7 @@
               <div>
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                   <label for="team-code-input" style="font-size:13px;font-weight:700;">Lagkod</label>
-                  <button type="button" id="modal-generate-strong-btn" style="background:none;border:none;padding:0;min-height:0;font-size:12.5px;font-weight:700;color:var(--accent-ice);text-decoration:underline;cursor:pointer;">
+                  <button type="button" id="modal-generate-strong-btn" style="background:none;border:none;padding:0;min-height:0;font-size:12.5px;font-weight:700;color:var(--accent-ice-dark);text-decoration:underline;cursor:pointer;">
                     Slumpa säker kod
                   </button>
                 </div>
@@ -5762,7 +5885,7 @@
                   class="input-field t-nums"
                   style="font-weight:800;letter-spacing:0.05em;text-transform:uppercase;"
                 />
-                ${codeError ? `<p style="margin:6px 0 0;font-size:12px;font-weight:700;color:var(--accent-coral);">${escapeHtml(codeError)}</p>` : ''}
+                ${codeError ? `<p style="margin:6px 0 0;font-size:12px;font-weight:700;color:var(--accent-coral-dark);">${escapeHtml(codeError)}</p>` : ''}
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px;flex-wrap:wrap;">
                 ${state.teamCode
@@ -5820,7 +5943,7 @@
               <div>
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                   <span style="font-size:13px;font-weight:700;">Födelseår</span>
-                  <button type="button" id="toggle-extra-years-btn" style="background:none;border:none;padding:0;min-height:0;font-size:12px;font-weight:700;color:var(--accent-ice);text-decoration:underline;cursor:pointer;">
+                  <button type="button" id="toggle-extra-years-btn" style="background:none;border:none;padding:0;min-height:0;font-size:12px;font-weight:700;color:var(--accent-ice-dark);text-decoration:underline;cursor:pointer;">
                     ${showExtraYears ? 'Färre år' : 'Fler år'}
                   </button>
                 </div>
@@ -5832,7 +5955,7 @@
                         type="button"
                         data-pick-year="${yr}"
                         class="btn t-nums"
-                        style="padding:8px 6px;min-height:40px;font-size:13px;background:${selected ? 'var(--accent-ice-dark)' : 'var(--bg-subtle)'};color:${selected ? '#FFFFFF' : 'var(--ink-primary)'};border-color:${selected ? 'var(--accent-ice-dark)' : 'var(--border-subtle)'};"
+                        style="padding:8px 6px;min-height:40px;font-size:13px;background:${selected ? '#0284C7' : 'var(--bg-subtle)'};color:${selected ? '#FFFFFF' : 'var(--ink-primary)'};border-color:${selected ? '#0284C7' : 'var(--border-subtle)'};"
                       >
                         ${yr}
                       </button>
@@ -5875,7 +5998,7 @@
                         type="button"
                         data-pick-exp="${expNum}"
                         class="btn"
-                        style="padding:8px 10px;min-height:40px;font-size:12.5px;background:${selected ? 'var(--accent-ice-dark)' : 'var(--bg-subtle)'};color:${selected ? '#FFFFFF' : 'var(--ink-primary)'};border-color:${selected ? 'var(--accent-ice-dark)' : 'var(--border-subtle)'};"
+                        style="padding:8px 10px;min-height:40px;font-size:12.5px;background:${selected ? '#0284C7' : 'var(--bg-subtle)'};color:${selected ? '#FFFFFF' : 'var(--ink-primary)'};border-color:${selected ? '#0284C7' : 'var(--border-subtle)'};"
                       >
                         ${info.short}
                       </button>
@@ -6234,13 +6357,22 @@
         `;
       }
 
+      const prevScrollEl = root.querySelector('.modal-backdrop > .card');
+      const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+      const hadPlayerModal = Boolean(root.querySelector('#player-modal-form'));
+
       root.innerHTML = html;
       refreshLucideIcons();
 
-      // Fokusera primärt textfält när en formulärmodal öppnas
-      if (loginModalOpen) {
+      const nextScrollEl = root.querySelector('.modal-backdrop > .card');
+      if (nextScrollEl && prevScrollTop > 0) {
+        nextScrollEl.scrollTop = prevScrollTop;
+      }
+
+      // Fokusera primärt textfält endast när modalen öppnas första gången
+      if (loginModalOpen && !prevScrollEl) {
         document.getElementById('team-code-input')?.focus();
-      } else if (playerModal && !document.activeElement?.closest('#player-modal-form')) {
+      } else if (playerModal && !hadPlayerModal) {
         document.getElementById('modal-player-name')?.focus();
       }
     }
@@ -6648,6 +6780,12 @@
         switch (btn.id) {
           case 'header-theme-toggle-btn': toggleTheme(); break;
           case 'header-timer-quick-btn':
+            if (state.activeStep === 'groups' || state.activeStep === 'practice') {
+              toggleStationTimer();
+            } else {
+              goToStep('groups');
+            }
+            break;
           case 'station-timer-toggle-btn':
           case 'fs-timer-toggle-btn': toggleStationTimer(); break;
           case 'header-manage-btn': goToStep('manage'); break;
@@ -6725,6 +6863,7 @@
             renderApp();
             break;
           case 'practice-random-full-btn': randomizeFullPractice(); break;
+          case 'practice-copy-plan-btn': handleCopyPracticePlan(); break;
           case 'practice-save-custom-btn': saveCurrentAsCustomSession(); break;
           case 'practice-disco-toggle-btn':
             triggerHaptic(12);
@@ -6774,6 +6913,16 @@
           case 'shots-copy-btn': handleCopyShotsSummary(); break;
           case 'shots-reset-btn': handleResetShots(); break;
           case 'sharp-copy-queue-btn': handleCopySharpeningQueue(); break;
+          case 'sharp-search-clear-btn': {
+            state.sharpeningSearchQuery = '';
+            const inp = document.getElementById('sharp-search-input');
+            if (inp) {
+              inp.value = '';
+              inp.focus();
+            }
+            updateSharpeningSubtreeOnly();
+            break;
+          }
         }
       });
 
@@ -6808,6 +6957,12 @@
         if (target.id === 'step1-search-input') {
           state.searchQuery = target.value;
           updateAttendanceSubtreeOnly();
+          return;
+        }
+
+        if (target.id === 'sharp-search-input') {
+          state.sharpeningSearchQuery = target.value;
+          updateSharpeningSubtreeOnly();
           return;
         }
 
