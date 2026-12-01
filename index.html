@@ -69,6 +69,11 @@
       --accent-coral-dark: #B91C1C;
       --accent-coral-soft: #FEE2E2;
 
+      --accent-teal-soft: #CCFBF1;
+      --accent-teal-dark: #0F766E;
+      --accent-purple-soft: #F3E8FF;
+      --accent-purple-dark: #6B21A8;
+
       --header-bg: #0B192C;
       --header-surface: #152842;
       --header-border: #1E3A5F;
@@ -115,6 +120,11 @@
       --accent-coral: #DC2626;
       --accent-coral-dark: #F87171;
       --accent-coral-soft: rgba(239, 68, 68, 0.18);
+
+      --accent-teal-soft: rgba(20, 184, 166, 0.18);
+      --accent-teal-dark: #5EEAD4;
+      --accent-purple-soft: rgba(168, 85, 247, 0.20);
+      --accent-purple-dark: #D8B4FE;
 
       --header-bg: #060C16;
       --header-surface: #111E32;
@@ -183,6 +193,15 @@
 
     button, [role="button"] {
       min-height: 44px;
+    }
+
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent-ice);
+      outline-offset: 2px;
     }
 
     .app-container {
@@ -272,10 +291,10 @@
       z-index: 35;
       background-color: var(--nav-bg);
       border-top: 1px solid var(--nav-border);
-      padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 3px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
     }
 
     @media (min-width: 768px) {
@@ -776,6 +795,51 @@
       }
     }
 
+    .sm-inline-label {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .sm-inline-label {
+        display: inline;
+      }
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-height: 32px;
+      width: 32px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .mobile-zone-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .mobile-zone-pills {
+        display: none;
+      }
+    }
+
     @media print {
       body, html {
         background: #FFFFFF !important;
@@ -829,9 +893,9 @@
     ];
 
     const SKATING_LEVELS = {
-      1: { title: '1. Nybörjare', short: 'Nybörjare', desc: 'Tar stöd och provar sig fram på isen', pillBg: '#E0F2FE', pillText: '#0369A1' },
-      2: { title: '2. På gång', short: 'På gång', desc: 'Åker själv framåt och börjar svänga', pillBg: '#FEF3C7', pillText: '#B45309' },
-      3: { title: '3. Van åkare', short: 'Van åkare', desc: 'Håller fart, svänger tryggt och bromsar', pillBg: '#D1FAE5', pillText: '#047857' }
+      1: { title: '1. Nybörjare', short: 'Nybörjare', desc: 'Tar stöd och provar sig fram på isen', pillBg: 'var(--accent-ice-soft)', pillText: 'var(--accent-ice-dark)' },
+      2: { title: '2. På gång', short: 'På gång', desc: 'Åker själv framåt och börjar svänga', pillBg: 'var(--accent-amber-soft)', pillText: 'var(--accent-amber-dark)' },
+      3: { title: '3. Van åkare', short: 'Van åkare', desc: 'Håller fart, svänger tryggt och bromsar', pillBg: 'var(--accent-emerald-soft)', pillText: 'var(--accent-emerald-dark)' }
     };
 
     const EXPERIENCE_LEVELS = {
@@ -863,19 +927,19 @@
     ];
 
     const DRILL_LIBRARY = [
-      { id: 'tkh-hajen', title: 'Hajen kommer', category: 'Lek', ages: '6–10 år', duration: 15, badgeBg: '#E0F2FE', badgeText: '#0369A1', summary: 'Barnen åker från sida till sida medan "hajen" jagar i mitten. Den som blir tagen blir ny haj.', coachTip: 'Håll tempot kort och roligt. Byt haj ofta så alla får vara med i leken.' },
-      { id: 'tkh-vargen', title: 'Vem är rädd för vargen?', category: 'Lek', ages: '6–9 år', duration: 15, badgeBg: '#E0F2FE', badgeText: '#0369A1', summary: 'Gruppen åker framåt i samlad flock, frågar vargen i kör och vänder snabbt när svaret blir "Vargen kommer!".', coachTip: 'Bra träning för att vända blicken upp, bromsa och byta riktning utan att krocka.' },
-      { id: 'tkh-djurparken', title: 'Djurparken på is', category: 'Lek', ages: '6–10 år', duration: 15, badgeBg: '#E0F2FE', badgeText: '#0369A1', summary: 'Åk som olika djur över isen – smyg som en räv, kasa lågt som en säl eller ta långa skär som en älg.', coachTip: 'Låt barnen själva ropa ut nästa djur så alla får visa sin idé.' },
-      { id: 'tkh-fryskull', title: 'Fryskull / Stela häxan', category: 'Lek', ages: '6–11 år', duration: 15, badgeBg: '#E0F2FE', badgeText: '#0369A1', summary: 'Den som blir tagen fryser till isstaty och tinas upp genom att en kompis kryper mellan benen eller ger en high-five.', coachTip: 'Påminn om att stå stadigt med böjda knän när man är frusen.' },
-      { id: 'tkh-svansjakt', title: 'Svansjakt med väst', category: 'Lek', ages: '7–13 år', duration: 15, badgeBg: '#E0F2FE', badgeText: '#0369A1', summary: 'Var och en har en väst eller kon instoppad i byxlinningen och försöker sno andras svansar utan att tappa sin egen.', coachTip: 'Ge bra utrymme och påminn om att hålla blicken uppe.' },
-      { id: 'tkh-trafikljus', title: 'Grönt, gult och rött ljus', category: 'Lek', ages: '6–10 år', duration: 15, badgeBg: '#E0F2FE', badgeText: '#0369A1', summary: 'Grönt = full fart, gult = sakta ner och åk på ett ben eller lågt, rött = tvärstopp med böjda knän.', coachTip: 'Perfekt när gruppen behöver träna broms och kroppskontroll i fart.' },
-      { id: 'tkh-balans-stopp', title: 'Balans, stolsits & stopp', category: 'Skridsko', ages: '6–10 år', duration: 15, badgeBg: '#D1FAE5', badgeText: '#047857', summary: 'Sitt i låg stolsits, kliv över linjer, åk på ett ben och träna plog- eller skärstopp på båda sidor.', coachTip: 'Sänk tyngdpunkten före varje stopp så blir det lättare att få grepp i isen.' },
-      { id: 'tkh-konbana-svangar', title: 'Konbana, svängar & baklänges', category: 'Skridsko', ages: '7–14 år', duration: 15, badgeBg: '#D1FAE5', badgeText: '#047857', summary: 'Sikta runt koner, träna mjuka svängar åt höger och vänster samt testa baklängesåkning och översteg.', coachTip: 'Se till att båda varven tränas lika mycket så ingen fastnar på bara en sida.' },
-      { id: 'tkh-stafett-1v1', title: 'Stafett & snäll 1 mot 1-kamp', category: 'Skridsko', ages: '8–14 år', duration: 15, badgeBg: '#D1FAE5', badgeText: '#047857', summary: 'Korta stafetter mellan koner och enkla kamper om en lös puck där man tävlar med fart och balans.', coachTip: 'Håll kampmomenten korta – max 10–15 sekunder per par.' },
-      { id: 'tkh-puck-skott', title: 'Puckföring, pass & skott', category: 'Puck', ages: '7–14 år', duration: 15, badgeBg: '#FEF3C7', badgeText: '#B45309', summary: 'Driva puck i lagom fart, byta blick mellan puck och is, passa till en kompis och skjuta mot mål eller sarg.', coachTip: 'Mjuka händer och korta pet – låt pucken följa med klubban utan att slå iväg den.' },
-      { id: 'tkh-malprick', title: 'Prickskytte & målfest', category: 'Puck', ages: '8–14 år', duration: 15, badgeBg: '#FEF3C7', badgeText: '#B45309', summary: 'Sikta på mål, koner i hörnen eller burar placerade på olika avstånd. Räkna poäng tillsammans i gruppen.', coachTip: 'Variera avståndet så både yngre och äldre får träffar och glädje.' },
-      { id: 'tkh-smalagsspel', title: 'Smålagsspel (2v2 / 3v3)', category: 'Spel', ages: '7–14 år', duration: 15, badgeBg: '#CCFBF1', badgeText: '#0F766E', summary: 'Korta matcher på liten yta med små mål eller sargmål och täta byten var 45–60:e sekund.', coachTip: 'Låt spelet rulla utan för många avblåsningar så alla får många puckkontakter.' },
-      { id: 'fun-isdisco', title: 'Isdisco med dans & friåkning', category: 'Disco', ages: '6–14 år', duration: 15, badgeBg: '#F3E8FF', badgeText: '#6B21A8', summary: 'Musik i högtalarna, valfri isdisco-belysning, dans på skridskor, ringdans eller följa ledaren i ring.', coachTip: 'Sparsmakat ibland som en rolig överraskning – blanda fri lek med en enkel ringdans.' }
+      { id: 'tkh-hajen', title: 'Hajen kommer', category: 'Lek', ages: '6–10 år', duration: 15, badgeBg: 'var(--accent-ice-soft)', badgeText: 'var(--accent-ice-dark)', summary: 'Barnen åker från sida till sida medan "hajen" jagar i mitten. Den som blir tagen blir ny haj.', coachTip: 'Håll tempot kort och roligt. Byt haj ofta så alla får vara med i leken.' },
+      { id: 'tkh-vargen', title: 'Vem är rädd för vargen?', category: 'Lek', ages: '6–9 år', duration: 15, badgeBg: 'var(--accent-ice-soft)', badgeText: 'var(--accent-ice-dark)', summary: 'Gruppen åker framåt i samlad flock, frågar vargen i kör och vänder snabbt när svaret blir "Vargen kommer!".', coachTip: 'Bra träning för att vända blicken upp, bromsa och byta riktning utan att krocka.' },
+      { id: 'tkh-djurparken', title: 'Djurparken på is', category: 'Lek', ages: '6–10 år', duration: 15, badgeBg: 'var(--accent-ice-soft)', badgeText: 'var(--accent-ice-dark)', summary: 'Åk som olika djur över isen – smyg som en räv, kasa lågt som en säl eller ta långa skär som en älg.', coachTip: 'Låt barnen själva ropa ut nästa djur så alla får visa sin idé.' },
+      { id: 'tkh-fryskull', title: 'Fryskull / Stela häxan', category: 'Lek', ages: '6–11 år', duration: 15, badgeBg: 'var(--accent-ice-soft)', badgeText: 'var(--accent-ice-dark)', summary: 'Den som blir tagen fryser till isstaty och tinas upp genom att en kompis kryper mellan benen eller ger en high-five.', coachTip: 'Påminn om att stå stadigt med böjda knän när man är frusen.' },
+      { id: 'tkh-svansjakt', title: 'Svansjakt med väst', category: 'Lek', ages: '7–13 år', duration: 15, badgeBg: 'var(--accent-ice-soft)', badgeText: 'var(--accent-ice-dark)', summary: 'Var och en har en väst eller kon instoppad i byxlinningen och försöker sno andras svansar utan att tappa sin egen.', coachTip: 'Ge bra utrymme och påminn om att hålla blicken uppe.' },
+      { id: 'tkh-trafikljus', title: 'Grönt, gult och rött ljus', category: 'Lek', ages: '6–10 år', duration: 15, badgeBg: 'var(--accent-ice-soft)', badgeText: 'var(--accent-ice-dark)', summary: 'Grönt = full fart, gult = sakta ner och åk på ett ben eller lågt, rött = tvärstopp med böjda knän.', coachTip: 'Perfekt när gruppen behöver träna broms och kroppskontroll i fart.' },
+      { id: 'tkh-balans-stopp', title: 'Balans, stolsits & stopp', category: 'Skridsko', ages: '6–10 år', duration: 15, badgeBg: 'var(--accent-emerald-soft)', badgeText: 'var(--accent-emerald-dark)', summary: 'Sitt i låg stolsits, kliv över linjer, åk på ett ben och träna plog- eller skärstopp på båda sidor.', coachTip: 'Sänk tyngdpunkten före varje stopp så blir det lättare att få grepp i isen.' },
+      { id: 'tkh-konbana-svangar', title: 'Konbana, svängar & baklänges', category: 'Skridsko', ages: '7–14 år', duration: 15, badgeBg: 'var(--accent-emerald-soft)', badgeText: 'var(--accent-emerald-dark)', summary: 'Sikta runt koner, träna mjuka svängar åt höger och vänster samt testa baklängesåkning och översteg.', coachTip: 'Se till att båda varven tränas lika mycket så ingen fastnar på bara en sida.' },
+      { id: 'tkh-stafett-1v1', title: 'Stafett & snäll 1 mot 1-kamp', category: 'Skridsko', ages: '8–14 år', duration: 15, badgeBg: 'var(--accent-emerald-soft)', badgeText: 'var(--accent-emerald-dark)', summary: 'Korta stafetter mellan koner och enkla kamper om en lös puck där man tävlar med fart och balans.', coachTip: 'Håll kampmomenten korta – max 10–15 sekunder per par.' },
+      { id: 'tkh-puck-skott', title: 'Puckföring, pass & skott', category: 'Puck', ages: '7–14 år', duration: 15, badgeBg: 'var(--accent-amber-soft)', badgeText: 'var(--accent-amber-dark)', summary: 'Driva puck i lagom fart, byta blick mellan puck och is, passa till en kompis och skjuta mot mål eller sarg.', coachTip: 'Mjuka händer och korta pet – låt pucken följa med klubban utan att slå iväg den.' },
+      { id: 'tkh-malprick', title: 'Prickskytte & målfest', category: 'Puck', ages: '8–14 år', duration: 15, badgeBg: 'var(--accent-amber-soft)', badgeText: 'var(--accent-amber-dark)', summary: 'Sikta på mål, koner i hörnen eller burar placerade på olika avstånd. Räkna poäng tillsammans i gruppen.', coachTip: 'Variera avståndet så både yngre och äldre får träffar och glädje.' },
+      { id: 'tkh-smalagsspel', title: 'Smålagsspel (2v2 / 3v3)', category: 'Spel', ages: '7–14 år', duration: 15, badgeBg: 'var(--accent-teal-soft)', badgeText: 'var(--accent-teal-dark)', summary: 'Korta matcher på liten yta med små mål eller sargmål och täta byten var 45–60:e sekund.', coachTip: 'Låt spelet rulla utan för många avblåsningar så alla får många puckkontakter.' },
+      { id: 'fun-isdisco', title: 'Isdisco med dans & friåkning', category: 'Disco', ages: '6–14 år', duration: 15, badgeBg: 'var(--accent-purple-soft)', badgeText: 'var(--accent-purple-dark)', summary: 'Musik i högtalarna, valfri isdisco-belysning, dans på skridskor, ringdans eller följa ledaren i ring.', coachTip: 'Sparsmakat ibland som en rolig överraskning – blanda fri lek med en enkel ringdans.' }
     ];
 
     const PRACTICE_TEMPLATES = [
@@ -1309,6 +1373,25 @@
     }
 
     let stationIntervalId = null;
+    let wakeLockSentinel = null;
+
+    async function syncWakeLock() {
+      const shouldKeepAwake = Boolean(state.rinkFullscreenMode || state.timer.running);
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (shouldKeepAwake && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        } else if (!shouldKeepAwake && wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch {
+        // Ignorera tyst om batterisparläge eller webbläsare blockerar Wake Lock
+      }
+    }
 
     function updateLiveTimerReadouts() {
       const formatted = formatClock(state.timer.remainingSec);
@@ -1317,50 +1400,73 @@
       });
     }
 
+    function handleTimerTick() {
+      if (!state.timer.running) return;
+      const endTime = Number(state.timer.endTime) || (Date.now() + state.timer.remainingSec * 1000);
+      const nextRemaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+
+      if (nextRemaining <= 0) {
+        state.timer.remainingSec = 0;
+        state.timer.running = false;
+        state.timer.endTime = null;
+        syncStationTimerInterval();
+        syncWakeLock();
+        saveState();
+        playRinkSignal();
+        // Fråga/erbjud stationsrotation direkt när klockan ringer
+        confirmDialog = {
+          title: '00:00 — Dags att byta station!',
+          message: 'Vill du rotera alla tröjgrupper till nästa yta på isen och ladda om klockan inför nästa station?',
+          confirmLabel: 'Rotera stationer & ladda om',
+          isDanger: false,
+          onConfirm: () => {
+            state.stationRotationOffset = (state.stationRotationOffset + 1) % Math.max(1, state.practice.zones.length);
+            state.timer.remainingSec = state.timer.durationSec;
+            state.timer.endTime = null;
+            confirmDialog = null;
+            triggerHaptic([20, 40, 20]);
+            saveState();
+            renderApp();
+            showToast('Tröjgrupperna har roterat till nästa station!');
+          }
+        };
+        renderApp();
+      } else if (nextRemaining !== state.timer.remainingSec) {
+        state.timer.remainingSec = nextRemaining;
+        updateLiveTimerReadouts();
+      }
+    }
+
     function syncStationTimerInterval() {
       if (stationIntervalId) {
         clearInterval(stationIntervalId);
         stationIntervalId = null;
       }
       if (state.timer.running) {
-        stationIntervalId = setInterval(() => {
-          if (!state.timer.running) return;
-          if (state.timer.remainingSec <= 1) {
-            state.timer.remainingSec = 0;
-            state.timer.running = false;
-            saveState();
-            playRinkSignal();
-            // Fråga/erbjud stationsrotation direkt när klockan ringer
-            confirmDialog = {
-              title: '00:00 — Dags att byta station!',
-              message: 'Vill du rotera alla tröjgrupper till nästa yta på isen och ladda om klockan inför nästa station?',
-              confirmLabel: 'Rotera stationer & ladda om',
-              isDanger: false,
-              onConfirm: () => {
-                state.stationRotationOffset = (state.stationRotationOffset + 1) % Math.max(1, state.practice.zones.length);
-                state.timer.remainingSec = state.timer.durationSec;
-                confirmDialog = null;
-                triggerHaptic([20, 40, 20]);
-                saveState();
-                renderApp();
-                showToast('Tröjgrupperna har roterat till nästa station!');
-              }
-            };
-            renderApp();
-          } else {
-            state.timer.remainingSec -= 1;
-            updateLiveTimerReadouts();
-          }
-        }, 1000);
+        if (!state.timer.endTime) {
+          state.timer.endTime = Date.now() + state.timer.remainingSec * 1000;
+        }
+        stationIntervalId = setInterval(handleTimerTick, 250);
       }
+      syncWakeLock();
     }
 
     function toggleStationTimer() {
       triggerHaptic(15);
-      if (!state.timer.running && state.timer.remainingSec <= 0) {
-        state.timer.remainingSec = state.timer.durationSec;
+      if (state.timer.running) {
+        // Pausa och frys exakt återstående tid
+        if (state.timer.endTime) {
+          state.timer.remainingSec = Math.max(0, Math.ceil((state.timer.endTime - Date.now()) / 1000));
+        }
+        state.timer.running = false;
+        state.timer.endTime = null;
+      } else {
+        if (state.timer.remainingSec <= 0) {
+          state.timer.remainingSec = state.timer.durationSec;
+        }
+        state.timer.running = true;
+        state.timer.endTime = Date.now() + state.timer.remainingSec * 1000;
       }
-      state.timer.running = !state.timer.running;
       saveState();
       syncStationTimerInterval();
       renderApp();
@@ -1370,6 +1476,7 @@
       triggerHaptic(10);
       const secs = Math.max(60, Number(minutes) * 60);
       state.timer.running = false;
+      state.timer.endTime = null;
       state.timer.durationSec = secs;
       state.timer.remainingSec = secs;
       saveState();
@@ -1381,6 +1488,7 @@
     function resetStationTimer() {
       triggerHaptic(12);
       state.timer.running = false;
+      state.timer.endTime = null;
       state.timer.remainingSec = state.timer.durationSec;
       saveState();
       syncStationTimerInterval();
@@ -1574,19 +1682,30 @@
         });
 
         sortedUnits.forEach((unit) => {
+          let bestIdx = 0;
           let bestBucket = buckets[0];
           for (let i = 1; i < buckets.length; i++) {
             const cand = buckets[i];
-            if (cand.players.length + unit.members.length <= targetSizes[i] && bestBucket.players.length + unit.members.length > targetSizes[0]) {
+            const candFits = cand.players.length + unit.members.length <= targetSizes[i];
+            const bestFits = bestBucket.players.length + unit.members.length <= targetSizes[bestIdx];
+            if (candFits && !bestFits) {
               bestBucket = cand;
+              bestIdx = i;
+              continue;
+            }
+            if (!candFits && bestFits) {
               continue;
             }
             if (cand.players.length < bestBucket.players.length) {
               bestBucket = cand;
+              bestIdx = i;
             } else if (cand.players.length === bestBucket.players.length) {
               const candStrength = cand.players.reduce((sum, p) => sum + p.level * 3 + (p.experience || 1), 0);
               const bestStrength = bestBucket.players.reduce((sum, p) => sum + p.level * 3 + (p.experience || 1), 0);
-              if (candStrength < bestStrength) bestBucket = cand;
+              if (candStrength < bestStrength) {
+                bestBucket = cand;
+                bestIdx = i;
+              }
             }
           }
           unit.members.forEach((m) => bestBucket.players.push(m));
@@ -1924,6 +2043,37 @@
 
       saveState();
       renderApp();
+    }
+
+    function handleSubtractShot(side) {
+      const pKey = ['P1', 'P2', 'P3', 'ÖT'].includes(state.shots.period) ? state.shots.period : 'P1';
+      if (!state.shots.periodShots) state.shots.periodShots = createEmptyPeriodMap();
+      const currentTotal = side === 'home' ? state.shots.homeCount : state.shots.awayCount;
+      if (currentTotal <= 0) {
+        showToast('Redan 0 skott för detta lag.');
+        return;
+      }
+      triggerHaptic(10);
+      if (side === 'home') {
+        state.shots.homeCount = Math.max(0, state.shots.homeCount - 1);
+        if (state.shots.periodShots[pKey].home > 0) {
+          state.shots.periodShots[pKey].home -= 1;
+        } else {
+          const fallbackP = ['P3', 'P2', 'P1', 'ÖT'].find((k) => state.shots.periodShots[k].home > 0);
+          if (fallbackP) state.shots.periodShots[fallbackP].home -= 1;
+        }
+      } else {
+        state.shots.awayCount = Math.max(0, state.shots.awayCount - 1);
+        if (state.shots.periodShots[pKey].away > 0) {
+          state.shots.periodShots[pKey].away -= 1;
+        } else {
+          const fallbackP = ['P3', 'P2', 'P1', 'ÖT'].find((k) => state.shots.periodShots[k].away > 0);
+          if (fallbackP) state.shots.periodShots[fallbackP].away -= 1;
+        }
+      }
+      saveState();
+      renderApp();
+      showToast('Tog bort 1 skott.');
     }
 
     function handleAddGoal(side) {
@@ -2289,10 +2439,88 @@
     let codeError = '';
     let selectedZoneId = state.practice?.zones?.[0]?.id || 'z1';
 
+    const FALLBACK_ICONS = {
+      'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+      'arrow-left-right': '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+      'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+      'award': '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+      'bookmark-plus': '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/>',
+      'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      'check': '<polyline points="20 6 9 17 4 12"/>',
+      'check-check': '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+      'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      'check-square': '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+      'clipboard-check': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+      'clipboard-list': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+      'copy': '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      'dices': '<rect x="2" y="10" width="12" height="12" rx="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/>',
+      'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      'download-cloud': '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/>',
+      'eye': '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+      'flag': '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+      'layers': '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      'layout-grid': '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+      'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+      'link-2': '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/>',
+      'map-pin': '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+      'minimize-2': '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>',
+      'minus': '<line x1="5" y1="12" x2="19" y2="12"/>',
+      'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      'pause': '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+      'pencil': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+      'phone-call': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
+      'plus': '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      'printer': '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+      'qr-code': '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/>',
+      'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+      'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      'search': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+      'send': '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+      'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+      'shield-check': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>',
+      'shirt': '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+      'shuffle': '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>',
+      'snowflake': '<line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>',
+      'sparkles': '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+      'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+      'swords': '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/>',
+      'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+      'timer': '<line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/>',
+      'trash-2': '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      'undo-2': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+      'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+      'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+      'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+      'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      'volume-2': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+      'wrench': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+      'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+    };
+
     function refreshLucideIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
+        return;
       }
+      // Offline-fallback i ishall utan nätverk: rendera inbyggda SVG-ikoner
+      document.querySelectorAll('i[data-lucide]').forEach((el) => {
+        const name = el.getAttribute('data-lucide');
+        const inner = FALLBACK_ICONS[name] || '<circle cx="12" cy="12" r="8"/>';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        if (el.getAttribute('style')) svg.setAttribute('style', el.getAttribute('style'));
+        if (el.className) svg.setAttribute('class', el.className);
+        svg.innerHTML = inner;
+        el.replaceWith(svg);
+      });
     }
 
     function toggleTheme() {
@@ -2797,18 +3025,19 @@
                   style="padding:8px 11px;min-height:40px;font-size:12.5px;background:var(--header-surface);color:#F8FAFC;border-color:var(--header-border);"
                 >
                   <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" style="width:16px;height:16px;color:${state.theme === 'dark' ? '#FBBF24' : '#38BDF8'};"></i>
-                  <span style="display:none;" class="sm-inline-label">${state.theme === 'dark' ? 'Ljust' : 'Hall-läge'}</span>
+                  <span class="sm-inline-label">${state.theme === 'dark' ? 'Ljust' : 'Hall-läge'}</span>
                 </button>
 
                 <button
                   type="button"
-                  id="header-code-btn"
+                  id="header-manage-btn"
                   class="btn"
-                  title="Lagkod & QR-delning"
-                  style="padding:8px 11px;min-height:40px;font-size:12px;background:${state.teamCode ? 'rgba(2,132,199,0.28)' : '#0284C7'};color:#FFFFFF;border-color:rgba(56,189,248,0.35);"
+                  title="Lag, Tröjpaket & QR-delning"
+                  aria-label="Öppna Lag och QR-delning"
+                  style="padding:8px 11px;min-height:40px;font-size:12px;background:${state.activeStep === 'manage' ? '#0284C7' : 'rgba(2,132,199,0.28)'};color:#FFFFFF;border-color:${state.activeStep === 'manage' ? '#38BDF8' : 'rgba(56,189,248,0.35)'};"
                 >
                   <i data-lucide="qr-code" style="width:15px;height:15px;"></i>
-                  <span class="hide-on-xs t-nums">${state.teamCode ? escapeHtml(state.teamCode) : 'Lagkod'}</span>
+                  <span class="hide-on-xs t-nums">${state.teamCode ? escapeHtml(state.teamCode) : 'Lag & QR'}</span>
                 </button>
               </div>
             </div>
@@ -2840,7 +3069,7 @@
     }
 
     function renderMobileBottomNav() {
-      const tabs = getNavDefinitions();
+      const tabs = getNavDefinitions().filter((t) => t.id !== 'manage');
       return `
         <nav class="mobile-bottom-nav no-print" aria-label="Bottenmeny mobil">
           ${tabs.map((t) => {
@@ -3060,8 +3289,9 @@
         b.textContent = badgeText;
       });
 
+      const clearBtn = document.getElementById('step1-search-clear-btn');
+      if (clearBtn) clearBtn.style.display = state.searchQuery ? 'inline-flex' : 'none';
       refreshLucideIcons();
-      bindAttendanceListAndFilterEvents();
     }
 
     function renderStep1() {
@@ -3098,8 +3328,17 @@
                 placeholder="Sök namn, födelseår eller ICE-nummer..."
                 autocomplete="off"
                 class="input-field"
-                style="padding-left:40px;"
+                style="padding-left:40px;padding-right:42px;"
               />
+              <button
+                type="button"
+                id="step1-search-clear-btn"
+                aria-label="Rensa sökning"
+                class="search-clear-btn"
+                style="display:${state.searchQuery ? 'inline-flex' : 'none'};"
+              >
+                <i data-lucide="x" style="width:15px;height:15px;"></i>
+              </button>
             </div>
 
             <div id="step1-filters-container">
@@ -3690,6 +3929,26 @@
 
               ${renderTacticalRinkSvg(false)}
 
+              <div class="mobile-zone-pills" role="group" aria-label="Snabbval av station på mobil">
+                ${state.practice.zones.map((z, idx) => {
+                  const isSel = activeZone?.id === z.id;
+                  const jerseys = getJerseyColorsAtZoneIndex(idx);
+                  return `
+                    <button
+                      type="button"
+                      data-select-zone="${escapeHtml(z.id)}"
+                      class="btn"
+                      style="min-height:40px;padding:7px 10px;justify-content:space-between;font-size:12px;background:${isSel ? 'var(--accent-ice-soft)' : 'var(--bg-subtle)'};border-color:${isSel ? 'var(--accent-ice)' : 'var(--border-subtle)'};color:var(--ink-primary);"
+                    >
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Yta ${idx + 1} (${z.minutes}m)</span>
+                      <span style="display:inline-flex;gap:3px;flex-shrink:0;">
+                        ${jerseys.map((c) => `<span style="width:9px;height:9px;border-radius:999px;background:${escapeHtml(c.hex)};border:1px solid ${c.isLight ? '#64748B' : 'rgba(0,0,0,0.2)'};"></span>`).join('')}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
               <div style="background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:7px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                   <strong style="font-size:15px;color:var(--ink-primary);">${escapeHtml(activeZone?.name || 'Vald yta')}: ${escapeHtml(activeDrill.title)}</strong>
@@ -4177,15 +4436,29 @@
                   <span>+1 Skott (${state.shots.period})</span>
                 </button>
 
-                <button
-                  type="button"
-                  data-add-goal="${sides.leftSide}"
-                  class="btn btn-soft"
-                  style="width:100%;min-height:42px;background:var(--bg-surface);font-size:13px;"
-                >
-                  <i data-lucide="award" style="width:16px;height:16px;color:var(--accent-amber-dark);"></i>
-                  <span>+1 Mål (inkl. skott)</span>
-                </button>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+                  <button
+                    type="button"
+                    data-add-goal="${sides.leftSide}"
+                    class="btn btn-soft"
+                    style="width:100%;min-height:42px;background:var(--bg-surface);font-size:13px;"
+                  >
+                    <i data-lucide="award" style="width:16px;height:16px;color:var(--accent-amber-dark);"></i>
+                    <span>+1 Mål (inkl. skott)</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-sub-shot="${sides.leftSide}"
+                    class="btn btn-soft"
+                    title="Ta bort 1 skott från ${escapeHtml(sides.leftName)}"
+                    aria-label="Ta bort 1 skott från ${escapeHtml(sides.leftName)}"
+                    style="min-height:42px;padding:8px 12px;background:var(--bg-surface);font-size:13px;"
+                    ${sides.leftShots <= 0 ? 'disabled' : ''}
+                  >
+                    <i data-lucide="minus" style="width:15px;height:15px;"></i>
+                    <span>1</span>
+                  </button>
+                </div>
               </div>
 
               <!-- Höger laghalva -->
@@ -4223,23 +4496,37 @@
                   <span>+1 Skott (${state.shots.period})</span>
                 </button>
 
-                <button
-                  type="button"
-                  data-add-goal="${sides.rightSide}"
-                  class="btn btn-soft"
-                  style="width:100%;min-height:42px;background:var(--bg-surface);font-size:13px;"
-                >
-                  <i data-lucide="award" style="width:16px;height:16px;color:var(--accent-amber-dark);"></i>
-                  <span>+1 Mål (inkl. skott)</span>
-                </button>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+                  <button
+                    type="button"
+                    data-add-goal="${sides.rightSide}"
+                    class="btn btn-soft"
+                    style="width:100%;min-height:42px;background:var(--bg-surface);font-size:13px;"
+                  >
+                    <i data-lucide="award" style="width:16px;height:16px;color:var(--accent-amber-dark);"></i>
+                    <span>+1 Mål (inkl. skott)</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-sub-shot="${sides.rightSide}"
+                    class="btn btn-soft"
+                    title="Ta bort 1 skott från ${escapeHtml(sides.rightName)}"
+                    aria-label="Ta bort 1 skott från ${escapeHtml(sides.rightName)}"
+                    style="min-height:42px;padding:8px 12px;background:var(--bg-surface);font-size:13px;"
+                    ${sides.rightShots <= 0 ? 'disabled' : ''}
+                  >
+                    <i data-lucide="minus" style="width:15px;height:15px;"></i>
+                    <span>1</span>
+                  </button>
+                </div>
               </div>
             </div>
 
             <!-- Skottfördelningsmätare (solida färger) -->
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="t-nums" style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-secondary);">
-                <span>${escapeHtml(sides.leftName)}: ${leftPct}%</span>
-                <span>${escapeHtml(sides.rightName)}: ${rightPct}%</span>
+                <span id="shots-left-bar-label" data-pct="${leftPct}">${escapeHtml(sides.leftName)}: ${leftPct}%</span>
+                <span id="shots-right-bar-label" data-pct="${rightPct}">${escapeHtml(sides.rightName)}: ${rightPct}%</span>
               </div>
               <div style="height:8px;border-radius:999px;overflow:hidden;background:var(--bg-elevated);display:flex;">
                 <div style="width:${leftPct}%;background-color:${sides.leftBarHex};transition:width 0.2s ease;"></div>
@@ -4499,7 +4786,7 @@
 
       if (loginModalOpen) {
         html += `
-          <div class="modal-backdrop" id="login-modal-backdrop">
+          <div class="modal-backdrop" id="login-modal-backdrop" data-modal-backdrop="login" role="dialog" aria-modal="true" aria-label="Säker lagkod">
             <form id="login-modal-form" class="card" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <h3 style="margin:0;font-size:18px;font-weight:800;">Säker lagkod</h3>
@@ -4527,9 +4814,14 @@
                 />
                 ${codeError ? `<p style="margin:6px 0 0;font-size:12px;font-weight:700;color:var(--accent-coral);">${escapeHtml(codeError)}</p>` : ''}
               </div>
-              <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:4px;">
-                <button type="button" id="cancel-login-modal-btn" class="btn btn-soft">Avbryt</button>
-                <button type="submit" class="btn btn-emerald">Spara kod</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px;flex-wrap:wrap;">
+                ${state.teamCode
+                  ? `<button type="button" id="clear-team-code-modal-btn" class="btn btn-soft-coral" style="font-size:12.5px;">Rensa kod</button>`
+                  : '<span></span>'}
+                <div style="display:flex;gap:8px;">
+                  <button type="button" id="cancel-login-modal-btn" class="btn btn-soft">Avbryt</button>
+                  <button type="submit" class="btn btn-emerald">Spara kod</button>
+                </div>
               </div>
             </form>
           </div>
@@ -4540,7 +4832,7 @@
         const d = playerModal.data;
         const years = [...QUICK_BIRTH_YEARS, ...(showExtraYears ? EXTRA_BIRTH_YEARS : [])];
         html += `
-          <div class="modal-backdrop" id="player-modal-backdrop">
+          <div class="modal-backdrop" id="player-modal-backdrop" data-modal-backdrop="player" role="dialog" aria-modal="true" aria-label="Spelaruppgifter">
             <form id="player-modal-form" class="card" style="width:100%;max-width:510px;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:15px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <h3 style="margin:0;font-size:19px;font-weight:800;">
@@ -4663,7 +4955,7 @@
       if (buddyModalOpen) {
         const sortedRoster = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'sv'));
         html += `
-          <div class="modal-backdrop" id="buddy-modal-backdrop">
+          <div class="modal-backdrop" id="buddy-modal-backdrop" data-modal-backdrop="buddy" role="dialog" aria-modal="true" aria-label="Kompis-lås">
             <div class="card" style="width:100%;max-width:480px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <h3 style="margin:0;font-size:18px;font-weight:800;">Kompis-garanti ("Håll ihop par")</h3>
@@ -4732,7 +5024,7 @@
         const pkgPlan = Array.isArray(incomingSharedPackage.pr) ? incomingSharedPackage.pr[0] : 'Passplan';
 
         html += `
-          <div class="modal-backdrop" id="shared-pkg-modal-backdrop">
+          <div class="modal-backdrop" id="shared-pkg-modal-backdrop" data-modal-backdrop="shared" role="dialog" aria-modal="true" aria-label="Delat lagpaket">
             <div class="card" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-ice-soft);color:var(--accent-ice-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -4757,7 +5049,7 @@
 
       if (confirmDialog) {
         html += `
-          <div class="modal-backdrop" id="confirm-modal-backdrop">
+          <div class="modal-backdrop" id="confirm-modal-backdrop" data-modal-backdrop="confirm" role="dialog" aria-modal="true" aria-label="Bekräfta åtgärd">
             <div class="card" style="width:100%;max-width:410px;display:flex;flex-direction:column;gap:14px;">
               <h3 style="margin:0;font-size:18px;font-weight:800;">${escapeHtml(confirmDialog.title)}</h3>
               <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">${escapeHtml(confirmDialog.message)}</p>
@@ -4772,38 +5064,720 @@
 
       root.innerHTML = html;
       refreshLucideIcons();
-      bindModalEvents();
+
+      // Fokusera primärt textfält när en formulärmodal öppnas
+      if (loginModalOpen) {
+        document.getElementById('team-code-input')?.focus();
+      } else if (playerModal && !document.activeElement?.closest('#player-modal-form')) {
+        document.getElementById('modal-player-name')?.focus();
+      }
     }
 
-    function bindModalEvents() {
-      const loginForm = document.getElementById('login-modal-form');
-      if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
+    function closeTopmostModal() {
+      if (confirmDialog) {
+        confirmDialog = null;
+        renderModals();
+        return true;
+      }
+      if (incomingSharedPackage) {
+        incomingSharedPackage = null;
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.hash = '';
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch {}
+        renderModals();
+        return true;
+      }
+      if (buddyModalOpen) {
+        buddyModalOpen = false;
+        renderModals();
+        return true;
+      }
+      if (playerModal) {
+        playerModal = null;
+        renderModals();
+        return true;
+      }
+      if (loginModalOpen) {
+        loginModalOpen = false;
+        renderModals();
+        return true;
+      }
+      return false;
+    }
+
+    /* ==========================================================================
+       CENTRALISERAD EVENT DELEGATION (BINDS EN GÅNG VID START)
+       ========================================================================== */
+    function initDelegatedEvents() {
+      const appRoot = document.getElementById('app-root');
+      const modalRoot = document.getElementById('modal-root');
+
+      // Global Escape-stängning för modaler & fullskärmsvyer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (closeTopmostModal()) {
+            e.preventDefault();
+          } else if (state.rinkFullscreenMode) {
+            state.rinkFullscreenMode = false;
+            syncWakeLock();
+            renderApp();
+          } else if (state.rinkSideMode) {
+            state.rinkSideMode = false;
+            renderApp();
+          }
+        }
+      });
+
+      // Synka stationstimern & Wake Lock direkt när mobilen vaknar från låst skärm
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (state.timer.running) handleTimerTick();
+          syncWakeLock();
+        }
+      });
+
+      // ---------- APP-ROOT CLICK DELEGATION ----------
+      appRoot?.addEventListener('click', async (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        // ICE-telefonlänk: låt webbläsaren ringa utan att trigga radens toggle
+        if (target.closest('[data-ice-call]')) {
+          triggerHaptic(10);
+          return;
+        }
+
+        // Redigera spelare (stoppa före radklick)
+        const editPlayerBtn = target.closest('[data-edit-player]');
+        if (editPlayerBtn) {
+          const id = editPlayerBtn.getAttribute('data-edit-player');
+          if (id) openEditPlayerModal(id);
+          return;
+        }
+
+        // Toggle närvaro på spelarrad
+        const playerRow = target.closest('[data-toggle-player]');
+        if (playerRow) {
+          const id = playerRow.getAttribute('data-toggle-player');
+          if (id) toggleAttendance(id);
+          return;
+        }
+
+        // Huvudnavigering (Desktop & Mobil)
+        const tabBtn = target.closest('[data-step-tab]');
+        if (tabBtn) {
+          const step = tabBtn.getAttribute('data-step-tab');
+          if (step) goToStep(step);
+          return;
+        }
+
+        // Närvarofilter & årsfilter
+        const attFilterBtn = target.closest('[data-att-filter]');
+        if (attFilterBtn) {
+          triggerHaptic(8);
+          state.attendanceFilter = attFilterBtn.getAttribute('data-att-filter') || 'all';
+          updateAttendanceSubtreeOnly();
+          return;
+        }
+
+        const yearFilterBtn = target.closest('[data-year-filter]');
+        if (yearFilterBtn) {
+          triggerHaptic(8);
+          state.birthYearFilter = yearFilterBtn.getAttribute('data-year-filter') || 'all';
+          updateAttendanceSubtreeOnly();
+          return;
+        }
+
+        // Stationstimer minutknappar
+        const timerMinsBtn = target.closest('[data-timer-mins]');
+        if (timerMinsBtn) {
+          const mins = Number(timerMinsBtn.getAttribute('data-timer-mins'));
+          if (mins > 0) setStationTimerMinutes(mins);
+          return;
+        }
+
+        // Grupper: Sortering, station-hopp, byte & tröjval
+        const sortBtn = target.closest('[data-sort-mode]');
+        if (sortBtn) {
+          const mode = sortBtn.getAttribute('data-sort-mode');
+          if (['level', 'balanced', 'age'].includes(mode)) {
+            triggerHaptic(10);
+            state.sortMode = mode;
+            saveState();
+            renderApp();
+          }
+          return;
+        }
+
+        const jumpZoneBtn = target.closest('[data-jump-zone]');
+        if (jumpZoneBtn) {
+          const zid = jumpZoneBtn.getAttribute('data-jump-zone');
+          if (zid) selectedZoneId = zid;
+          goToStep('practice');
+          return;
+        }
+
+        const swapBtn = target.closest('[data-swap-toggle]');
+        if (swapBtn) {
+          const pid = swapBtn.getAttribute('data-swap-toggle');
+          state.swappingPlayerId = state.swappingPlayerId === pid ? null : pid;
+          renderApp();
+          return;
+        }
+
+        const assignColorBtn = target.closest('[data-assign-color]');
+        if (assignColorBtn) {
+          const raw = assignColorBtn.getAttribute('data-assign-color') || '';
+          const [pid, cid] = raw.split('::');
+          if (pid && cid) handleAssignManualColor(pid, cid);
+          return;
+        }
+
+        // Passplan: Mallar, zoner, övningsfilter, snabbval, slumpa, sparade pass
+        const tplBtn = target.closest('[data-apply-template]');
+        if (tplBtn) {
+          const tid = tplBtn.getAttribute('data-apply-template');
+          if (tid) applyPracticeTemplate(tid);
+          return;
+        }
+
+        const selectZoneEl = target.closest('[data-select-zone]');
+        if (selectZoneEl) {
+          const zid = selectZoneEl.getAttribute('data-select-zone');
+          if (zid) {
+            triggerHaptic(8);
+            selectedZoneId = zid;
+            renderApp();
+          }
+          return;
+        }
+
+        const drillCatBtn = target.closest('[data-drill-cat]');
+        if (drillCatBtn) {
+          triggerHaptic(8);
+          state.drillCategoryFilter = drillCatBtn.getAttribute('data-drill-cat') || 'Alla';
+          renderApp();
+          return;
+        }
+
+        const quickDrillBtn = target.closest('[data-quick-pick-drill]');
+        if (quickDrillBtn) {
+          const did = quickDrillBtn.getAttribute('data-quick-pick-drill');
+          const z = state.practice.zones.find((item) => item.id === selectedZoneId) || state.practice.zones[0];
+          const drill = getDrillById(did);
+          if (z && drill) {
+            triggerHaptic(12);
+            z.drillId = drill.id;
+            z.note = drill.coachTip;
+            saveState();
+            renderApp();
+            showToast(`${z.name}: satte "${drill.title}".`);
+          }
+          return;
+        }
+
+        const randZoneBtn = target.closest('[data-random-zone]');
+        if (randZoneBtn) {
+          const zid = randZoneBtn.getAttribute('data-random-zone');
+          if (zid) randomizeSingleZone(zid);
+          return;
+        }
+
+        const loadSessBtn = target.closest('[data-load-session]');
+        if (loadSessBtn) {
+          const sid = loadSessBtn.getAttribute('data-load-session');
+          if (sid) loadCustomSession(sid);
+          return;
+        }
+
+        const delSessBtn = target.closest('[data-delete-session]');
+        if (delSessBtn) {
+          const sid = delSessBtn.getAttribute('data-delete-session');
+          if (sid) deleteCustomSession(sid);
+          return;
+        }
+
+        // Tröjor & Snabbpaket
+        const presetBtn = target.closest('[data-jersey-preset]');
+        if (presetBtn) {
+          const preset = presetBtn.getAttribute('data-jersey-preset');
+          if (preset) applyJerseyPreset(preset);
+          return;
+        }
+
+        const swatchBtn = target.closest('[data-swatch-idx]');
+        if (swatchBtn) {
+          triggerHaptic(8);
+          selectedSwatchIdx = Number(swatchBtn.getAttribute('data-swatch-idx')) || 0;
+          renderApp();
+          return;
+        }
+
+        const toggleColorBtn = target.closest('[data-toggle-color]');
+        if (toggleColorBtn) {
+          const cid = toggleColorBtn.getAttribute('data-toggle-color');
+          if (cid) toggleColorActive(cid);
+          return;
+        }
+
+        const delColorBtn = target.closest('[data-delete-color]');
+        if (delColorBtn) {
+          const cid = delColorBtn.getAttribute('data-delete-color');
+          if (cid) handleDeleteColor(cid);
+          return;
+        }
+
+        // Skotträknare
+        const addShotBtn = target.closest('[data-add-shot]');
+        if (addShotBtn) {
+          const side = addShotBtn.getAttribute('data-add-shot');
+          if (side === 'home' || side === 'away') handleAddShot(side);
+          return;
+        }
+
+        const subShotBtn = target.closest('[data-sub-shot]');
+        if (subShotBtn) {
+          const side = subShotBtn.getAttribute('data-sub-shot');
+          if (side === 'home' || side === 'away') handleSubtractShot(side);
+          return;
+        }
+
+        const addGoalBtn = target.closest('[data-add-goal]');
+        if (addGoalBtn) {
+          const side = addGoalBtn.getAttribute('data-add-goal');
+          if (side === 'home' || side === 'away') handleAddGoal(side);
+          return;
+        }
+
+        const periodBtn = target.closest('[data-shot-period]');
+        if (periodBtn) {
+          const period = periodBtn.getAttribute('data-shot-period');
+          if (['P1', 'P2', 'P3', 'ÖT'].includes(period)) {
+            triggerHaptic(10);
+            state.shots.period = period;
+            saveState();
+            renderApp();
+          }
+          return;
+        }
+
+        // Slipning
+        const sharpFilterBtn = target.closest('[data-sharp-filter]');
+        if (sharpFilterBtn) {
+          triggerHaptic(8);
+          state.sharpeningFilter = sharpFilterBtn.getAttribute('data-sharp-filter') || 'all';
+          renderApp();
+          return;
+        }
+
+        const markSharpBtn = target.closest('[data-mark-sharpened]');
+        if (markSharpBtn) {
+          const pid = markSharpBtn.getAttribute('data-mark-sharpened');
+          if (pid) {
+            triggerHaptic(16);
+            const todayIso = getTodayIso();
+            const prev = state.sharpening.records[pid] || {};
+            state.sharpening.records[pid] = {
+              ...prev,
+              hollow: prev.hollow || state.sharpening.defaultHollow,
+              lastSharpenedIso: todayIso,
+              lastSharpened: todayIso,
+              urgentFlag: false
+            };
+            saveState();
+            renderApp();
+            showToast('Skridskorna är markerade som nyslipade idag!');
+          }
+          return;
+        }
+
+        const flagSkateBtn = target.closest('[data-flag-skate]');
+        if (flagSkateBtn) {
+          const pid = flagSkateBtn.getAttribute('data-flag-skate');
+          if (pid) {
+            triggerHaptic([15, 30]);
+            const prev = state.sharpening.records[pid] || {};
+            const nextFlag = !prev.urgentFlag;
+            state.sharpening.records[pid] = {
+              ...prev,
+              hollow: prev.hollow || state.sharpening.defaultHollow,
+              urgentFlag: nextFlag
+            };
+            saveState();
+            renderApp();
+            showToast(nextFlag ? 'Flaggad: ligger nu i "Att slipa nu"!' : 'Akutflaggan togs bort.');
+          }
+          return;
+        }
+
+        // Namngivna ID-knappar
+        const btn = target.closest('button');
+        if (!btn || !btn.id) return;
+
+        switch (btn.id) {
+          case 'header-theme-toggle-btn': toggleTheme(); break;
+          case 'header-timer-quick-btn':
+          case 'station-timer-toggle-btn':
+          case 'fs-timer-toggle-btn': toggleStationTimer(); break;
+          case 'header-manage-btn': goToStep('manage'); break;
+          case 'parent-close-btn': state.rinkSideMode = false; renderApp(); break;
+          case 'parent-copy-btn':
+          case 'step2-copy-btn': handleCopyForParents(); break;
+          case 'parent-print-btn': window.print(); break;
+          case 'fs-rotate-btn':
+          case 'station-rotate-btn': rotateStationsNow(); break;
+          case 'fs-signal-btn':
+          case 'station-signal-btn': playRinkSignal(); break;
+          case 'fs-close-btn': state.rinkFullscreenMode = false; syncWakeLock(); renderApp(); break;
+          case 'station-timer-reset-btn': resetStationTimer(); break;
+          case 'step1-add-player-btn':
+          case 'empty-add-player-btn': openAddPlayerModal(); break;
+          case 'empty-load-demo-btn':
+          case 'step3-load-demo-btn': handleLoadDemoRoster(); break;
+          case 'step1-search-clear-btn': {
+            state.searchQuery = '';
+            const searchInp = document.getElementById('step1-search-input');
+            if (searchInp) {
+              searchInp.value = '';
+              searchInp.focus();
+            }
+            updateAttendanceSubtreeOnly();
+            break;
+          }
+          case 'empty-reset-search-btn': {
+            state.searchQuery = '';
+            state.attendanceFilter = 'all';
+            state.birthYearFilter = 'all';
+            const searchInp = document.getElementById('step1-search-input');
+            if (searchInp) searchInp.value = '';
+            updateAttendanceSubtreeOnly();
+            break;
+          }
+          case 'step1-uncheck-all-btn':
+          case 'step3-uncheck-btn': handleUncheckAll(); break;
+          case 'step1-check-all-btn': handleCheckAll(); break;
+          case 'step1-go-groups-cta': goToStep('groups'); break;
+          case 'step2-buddy-modal-btn': buddyModalOpen = true; renderModals(); break;
+          case 'step2-parent-view-btn': state.rinkSideMode = true; renderApp(); break;
+          case 'step2-go-manage-btn': goToStep('manage'); break;
+          case 'step2-reset-manual-btn': handleResetManualMoves(); break;
+          case 'empty-go-attendance-btn': goToStep('attendance'); break;
+          case 'practice-fullscreen-btn':
+            triggerHaptic(12);
+            state.rinkFullscreenMode = true;
+            syncWakeLock();
+            renderApp();
+            break;
+          case 'practice-random-full-btn': randomizeFullPractice(); break;
+          case 'practice-save-custom-btn': saveCurrentAsCustomSession(); break;
+          case 'practice-disco-toggle-btn':
+            triggerHaptic(12);
+            state.practice.discoMode = !state.practice.discoMode;
+            saveState();
+            renderApp();
+            break;
+          case 'step3-add-color-btn': handleAddColor(); break;
+          case 'step3-reset-colors-btn': handleResetColors(); break;
+          case 'step3-clear-all-btn': handleClearForNewSession(); break;
+          case 'step3-open-code-btn':
+            codeInput = state.teamCode || generateStrongTeamCode();
+            codeError = '';
+            loginModalOpen = true;
+            renderModals();
+            break;
+          case 'step3-regen-code-btn': handleRegenerateStrongCode(); break;
+          case 'step3-native-share-btn': {
+            const shareUrl = getShareUrlWithCode(true);
+            const activeCode = (state.teamCode || '').trim().toUpperCase();
+            try {
+              await navigator.share({
+                title: `Isbus — Lagpaket (${activeCode})`,
+                text: `Här är dagens trupp, närvaro och passplan i Isbus (${activeCode}):`,
+                url: shareUrl
+              });
+            } catch {
+              // Användaren avbröt delningsmenyn
+            }
+            break;
+          }
+          case 'step3-copy-link-btn': {
+            const shareUrl = getShareUrlWithCode(true);
+            const activeCode = (state.teamCode || '').trim().toUpperCase();
+            copyTextToClipboard(shareUrl, `Länk med hela lagpaketet (${activeCode}) kopierad!`);
+            break;
+          }
+          case 'step3-export-btn': exportRosterBackup(); break;
+          case 'shots-swap-sides-btn':
+            triggerHaptic(12);
+            state.shots.swappedSides = !state.shots.swappedSides;
+            saveState();
+            renderApp();
+            showToast('Bytte sida på lagen på matchtavlan.');
+            break;
+          case 'shots-undo-btn': handleUndoShotOrGoal(); break;
+          case 'shots-copy-btn': handleCopyShotsSummary(); break;
+          case 'shots-reset-btn': handleResetShots(); break;
+          case 'sharp-copy-queue-btn': handleCopySharpeningQueue(); break;
+        }
+      });
+
+      // ---------- APP-ROOT KEYDOWN (Enter/Space på spelarrad & SVG-zoner) ----------
+      appRoot?.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const playerRow = target.closest('[data-toggle-player]');
+        if (playerRow && !target.closest('button, a')) {
+          e.preventDefault();
+          const id = playerRow.getAttribute('data-toggle-player');
+          if (id) toggleAttendance(id);
+          return;
+        }
+        const zoneEl = target.closest('[data-select-zone]');
+        if (zoneEl) {
+          e.preventDefault();
+          const zid = zoneEl.getAttribute('data-select-zone');
+          if (zid) {
+            selectedZoneId = zid;
+            renderApp();
+          }
+        }
+      });
+
+      // ---------- APP-ROOT INPUT DELEGATION ----------
+      appRoot?.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLInputElement)) return;
+
+        if (target.id === 'step1-search-input') {
+          state.searchQuery = target.value;
+          updateAttendanceSubtreeOnly();
+          return;
+        }
+
+        if (target.id === 'practice-title-input') {
+          state.practice.name = target.value;
+          saveState();
+          return;
+        }
+
+        if (target.id === 'step3-new-color-input') {
+          newColorName = target.value;
+          return;
+        }
+
+        const zoneNoteId = target.getAttribute('data-zone-note');
+        if (zoneNoteId) {
+          const z = state.practice.zones.find((item) => item.id === zoneNoteId);
+          if (z) {
+            z.note = target.value;
+            saveState();
+          }
+          return;
+        }
+
+        const shotSide = target.getAttribute('data-shot-name-side');
+        if (shotSide) {
+          if (shotSide === 'home') state.shots.homeName = target.value;
+          else if (shotSide === 'away') state.shots.awayName = target.value;
+          saveState();
+          // Uppdatera skottfördelningsmätarens etiketter i realtid utan full omritning
+          const sides = getShotSides();
+          const lEl = document.getElementById('shots-left-bar-label');
+          const rEl = document.getElementById('shots-right-bar-label');
+          if (lEl) lEl.textContent = `${sides.leftName}: ${lEl.getAttribute('data-pct') || 50}%`;
+          if (rEl) rEl.textContent = `${sides.rightName}: ${rEl.getAttribute('data-pct') || 50}%`;
+          return;
+        }
+
+        const sharpNoteId = target.getAttribute('data-sharp-note');
+        if (sharpNoteId) {
+          const prev = state.sharpening.records[sharpNoteId] || {};
+          state.sharpening.records[sharpNoteId] = { ...prev, note: target.value };
+          saveState();
+        }
+      });
+
+      // ---------- APP-ROOT CHANGE DELEGATION ----------
+      appRoot?.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        if (target.id === 'step3-import-input' && target instanceof HTMLInputElement) {
+          const file = target.files?.[0];
+          if (file) importRosterBackupFile(file);
+          target.value = '';
+          return;
+        }
+
+        if (target.id === 'sharp-default-hollow' && target instanceof HTMLSelectElement) {
+          state.sharpening.defaultHollow = target.value;
+          saveState();
+          renderApp();
+          showToast(`Standardskål satt till ${target.value}.`);
+          return;
+        }
+
+        const zoneDrillId = target.getAttribute('data-zone-drill');
+        if (zoneDrillId && target instanceof HTMLSelectElement) {
+          const z = state.practice.zones.find((item) => item.id === zoneDrillId);
+          if (z) {
+            z.drillId = target.value;
+            saveState();
+            renderApp();
+          }
+          return;
+        }
+
+        const zoneMinId = target.getAttribute('data-zone-minutes');
+        if (zoneMinId && target instanceof HTMLInputElement) {
+          const z = state.practice.zones.find((item) => item.id === zoneMinId);
+          if (z) {
+            z.minutes = Math.max(5, Math.min(60, Number(target.value) || 15));
+            recalculatePracticeMinutes();
+            saveState();
+            renderApp();
+          }
+          return;
+        }
+
+        const sharpHollowId = target.getAttribute('data-sharp-hollow');
+        if (sharpHollowId && target instanceof HTMLSelectElement) {
+          const prev = state.sharpening.records[sharpHollowId] || {};
+          state.sharpening.records[sharpHollowId] = { ...prev, hollow: target.value };
+          saveState();
+          showToast('Skåldjupet sparades.');
+        }
+      });
+
+      // ---------- MODAL-ROOT DELEGATION ----------
+      modalRoot?.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        // Klick direkt på mörk bakgrund stänger modalen
+        if (target.hasAttribute('data-modal-backdrop')) {
+          closeTopmostModal();
+          return;
+        }
+
+        const pickYear = target.closest('[data-pick-year]');
+        if (pickYear && playerModal) {
+          playerModal.data.birthYear = Number(pickYear.getAttribute('data-pick-year'));
+          renderModals();
+          return;
+        }
+
+        const pickLevel = target.closest('[data-pick-level]');
+        if (pickLevel && playerModal) {
+          playerModal.data.level = Number(pickLevel.getAttribute('data-pick-level'));
+          renderModals();
+          return;
+        }
+
+        const pickExp = target.closest('[data-pick-exp]');
+        if (pickExp && playerModal) {
+          playerModal.data.experience = Number(pickExp.getAttribute('data-pick-exp'));
+          renderModals();
+          return;
+        }
+
+        const remBuddy = target.closest('[data-remove-buddy]');
+        if (remBuddy) {
+          const idx = Number(remBuddy.getAttribute('data-remove-buddy'));
+          if (Number.isInteger(idx)) handleRemoveBuddyPair(idx);
+          return;
+        }
+
+        const btn = target.closest('button');
+        if (!btn || !btn.id) return;
+
+        switch (btn.id) {
+          case 'close-login-modal-btn':
+          case 'cancel-login-modal-btn':
+            loginModalOpen = false;
+            renderModals();
+            break;
+          case 'clear-team-code-modal-btn':
+            loginModalOpen = false;
+            handleTeamLogout();
+            break;
+          case 'modal-generate-strong-btn':
+            codeInput = generateStrongTeamCode();
+            codeError = '';
+            renderModals();
+            break;
+          case 'close-player-modal-btn':
+          case 'cancel-player-modal-btn':
+            playerModal = null;
+            renderModals();
+            break;
+          case 'toggle-extra-years-btn':
+            showExtraYears = !showExtraYears;
+            renderModals();
+            break;
+          case 'delete-player-modal-btn':
+            if (playerModal?.data?.id) handleDeletePlayer(playerModal.data.id);
+            break;
+          case 'add-buddy-pair-btn':
+            handleAddBuddyPair();
+            break;
+          case 'close-buddy-modal-btn':
+          case 'cancel-buddy-modal-btn':
+            buddyModalOpen = false;
+            renderModals();
+            break;
+          case 'ignore-shared-pkg-btn':
+            closeTopmostModal();
+            break;
+          case 'accept-shared-pkg-btn':
+            applyIncomingSharedPackage();
+            break;
+          case 'cancel-confirm-btn':
+            confirmDialog = null;
+            renderModals();
+            break;
+          case 'accept-confirm-btn':
+            if (confirmDialog && typeof confirmDialog.onConfirm === 'function') {
+              confirmDialog.onConfirm();
+            }
+            break;
+        }
+      });
+
+      modalRoot?.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLInputElement)) return;
+        if (target.id === 'team-code-input') {
+          codeInput = target.value.toUpperCase();
+          if (codeError) codeError = '';
+        } else if (target.id === 'modal-player-name' && playerModal) {
+          playerModal.data.name = target.value;
+        } else if (target.id === 'modal-player-ice' && playerModal) {
+          playerModal.data.icePhone = target.value;
+        }
+      });
+
+      modalRoot?.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLSelectElement)) return;
+        if (target.id === 'buddy-select-a') buddyPickA = target.value;
+        else if (target.id === 'buddy-select-b') buddyPickB = target.value;
+      });
+
+      modalRoot?.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+
+        if (form.id === 'login-modal-form') {
           e.preventDefault();
           handleTeamLogin();
-        });
-        document.getElementById('team-code-input')?.addEventListener('input', (e) => {
-          codeInput = e.target.value.toUpperCase();
-          if (codeError) codeError = '';
-        });
-        document.getElementById('close-login-modal-btn')?.addEventListener('click', () => {
-          loginModalOpen = false;
-          renderModals();
-        });
-        document.getElementById('cancel-login-modal-btn')?.addEventListener('click', () => {
-          loginModalOpen = false;
-          renderModals();
-        });
-        document.getElementById('modal-generate-strong-btn')?.addEventListener('click', () => {
-          codeInput = generateStrongTeamCode();
-          codeError = '';
-          renderModals();
-        });
-      }
+          return;
+        }
 
-      const pForm = document.getElementById('player-modal-form');
-      if (pForm) {
-        pForm.addEventListener('submit', (e) => {
+        if (form.id === 'player-modal-form') {
           e.preventDefault();
           if (!playerModal) return;
           const nameInput = document.getElementById('modal-player-name');
@@ -4846,601 +5820,7 @@
             renderApp();
             showToast(`Uppgifterna för ${trimmed} är sparade.`);
           }
-        });
-
-        document.getElementById('modal-player-name')?.addEventListener('input', (e) => {
-          if (playerModal) playerModal.data.name = e.target.value;
-        });
-        document.getElementById('modal-player-ice')?.addEventListener('input', (e) => {
-          if (playerModal) playerModal.data.icePhone = e.target.value;
-        });
-        document.getElementById('close-player-modal-btn')?.addEventListener('click', () => {
-          playerModal = null;
-          renderModals();
-        });
-        document.getElementById('cancel-player-modal-btn')?.addEventListener('click', () => {
-          playerModal = null;
-          renderModals();
-        });
-        document.getElementById('toggle-extra-years-btn')?.addEventListener('click', () => {
-          showExtraYears = !showExtraYears;
-          renderModals();
-        });
-        document.querySelectorAll('[data-pick-year]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (playerModal) {
-              playerModal.data.birthYear = Number(btn.getAttribute('data-pick-year'));
-              renderModals();
-            }
-          });
-        });
-        document.querySelectorAll('[data-pick-level]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (playerModal) {
-              playerModal.data.level = Number(btn.getAttribute('data-pick-level'));
-              renderModals();
-            }
-          });
-        });
-        document.querySelectorAll('[data-pick-exp]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (playerModal) {
-              playerModal.data.experience = Number(btn.getAttribute('data-pick-exp'));
-              renderModals();
-            }
-          });
-        });
-        document.getElementById('delete-player-modal-btn')?.addEventListener('click', () => {
-          if (playerModal?.data?.id) handleDeletePlayer(playerModal.data.id);
-        });
-      }
-
-      if (buddyModalOpen) {
-        document.getElementById('buddy-select-a')?.addEventListener('change', (e) => {
-          buddyPickA = e.target.value;
-        });
-        document.getElementById('buddy-select-b')?.addEventListener('change', (e) => {
-          buddyPickB = e.target.value;
-        });
-        document.getElementById('add-buddy-pair-btn')?.addEventListener('click', handleAddBuddyPair);
-        document.querySelectorAll('[data-remove-buddy]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.getAttribute('data-remove-buddy'));
-            if (Number.isInteger(idx)) handleRemoveBuddyPair(idx);
-          });
-        });
-        document.getElementById('close-buddy-modal-btn')?.addEventListener('click', () => {
-          buddyModalOpen = false;
-          renderModals();
-        });
-        document.getElementById('cancel-buddy-modal-btn')?.addEventListener('click', () => {
-          buddyModalOpen = false;
-          renderModals();
-        });
-      }
-
-      if (incomingSharedPackage) {
-        document.getElementById('ignore-shared-pkg-btn')?.addEventListener('click', () => {
-          incomingSharedPackage = null;
-          try {
-            const cleanUrl = new URL(window.location.href);
-            cleanUrl.hash = '';
-            window.history.replaceState({}, '', cleanUrl.toString());
-          } catch {}
-          renderModals();
-        });
-        document.getElementById('accept-shared-pkg-btn')?.addEventListener('click', applyIncomingSharedPackage);
-      }
-
-      if (confirmDialog) {
-        document.getElementById('cancel-confirm-btn')?.addEventListener('click', () => {
-          confirmDialog = null;
-          renderModals();
-        });
-        document.getElementById('accept-confirm-btn')?.addEventListener('click', () => {
-          if (confirmDialog && typeof confirmDialog.onConfirm === 'function') {
-            confirmDialog.onConfirm();
-          }
-        });
-      }
-    }
-
-    /* ==========================================================================
-       HÄNDELSEBINDNINGAR & HUVUDRENDERING
-       ========================================================================== */
-    function bindAttendanceListAndFilterEvents() {
-      document.querySelectorAll('[data-att-filter]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(8);
-          state.attendanceFilter = btn.getAttribute('data-att-filter') || 'all';
-          updateAttendanceSubtreeOnly();
-        });
-      });
-
-      document.querySelectorAll('[data-year-filter]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(8);
-          state.birthYearFilter = btn.getAttribute('data-year-filter') || 'all';
-          updateAttendanceSubtreeOnly();
-        });
-      });
-
-      document.getElementById('empty-add-player-btn')?.addEventListener('click', openAddPlayerModal);
-      document.getElementById('empty-load-demo-btn')?.addEventListener('click', handleLoadDemoRoster);
-      document.getElementById('empty-reset-search-btn')?.addEventListener('click', () => {
-        state.searchQuery = '';
-        state.attendanceFilter = 'all';
-        state.birthYearFilter = 'all';
-        const searchInp = document.getElementById('step1-search-input');
-        if (searchInp) searchInp.value = '';
-        updateAttendanceSubtreeOnly();
-      });
-
-      document.querySelectorAll('[data-toggle-player]').forEach((row) => {
-        row.addEventListener('click', () => {
-          const id = row.getAttribute('data-toggle-player');
-          if (id) toggleAttendance(id);
-        });
-        row.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            const id = row.getAttribute('data-toggle-player');
-            if (id) toggleAttendance(id);
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-ice-call]').forEach((link) => {
-        link.addEventListener('click', (e) => {
-          e.stopPropagation();
-          triggerHaptic(10);
-        });
-      });
-
-      document.querySelectorAll('[data-edit-player]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const id = btn.getAttribute('data-edit-player');
-          if (id) openEditPlayerModal(id);
-        });
-      });
-    }
-
-    function bindEvents() {
-      // Navigation & Toppbar
-      document.querySelectorAll('[data-step-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const step = btn.getAttribute('data-step-tab');
-          if (step) goToStep(step);
-        });
-      });
-
-      document.getElementById('header-theme-toggle-btn')?.addEventListener('click', toggleTheme);
-      document.getElementById('header-timer-quick-btn')?.addEventListener('click', toggleStationTimer);
-      document.getElementById('header-code-btn')?.addEventListener('click', () => {
-        codeInput = state.teamCode || generateStrongTeamCode();
-        codeError = '';
-        loginModalOpen = true;
-        renderModals();
-      });
-
-      // Föräldravy
-      document.getElementById('parent-close-btn')?.addEventListener('click', () => {
-        state.rinkSideMode = false;
-        renderApp();
-      });
-      document.getElementById('parent-copy-btn')?.addEventListener('click', handleCopyForParents);
-      document.getElementById('parent-print-btn')?.addEventListener('click', () => window.print());
-
-      // Fullskärmsläge ("Visa vid sargen")
-      document.getElementById('fs-timer-toggle-btn')?.addEventListener('click', toggleStationTimer);
-      document.getElementById('fs-rotate-btn')?.addEventListener('click', rotateStationsNow);
-      document.getElementById('fs-signal-btn')?.addEventListener('click', playRinkSignal);
-      document.getElementById('fs-close-btn')?.addEventListener('click', () => {
-        state.rinkFullscreenMode = false;
-        renderApp();
-      });
-
-      // Flik 1: Närvaro (med sömlös uppdatering av spelarlistan så sökfältet aldrig tappar fokus)
-      document.getElementById('step1-add-player-btn')?.addEventListener('click', openAddPlayerModal);
-      document.getElementById('step1-search-input')?.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        updateAttendanceSubtreeOnly();
-      });
-      document.getElementById('step1-uncheck-all-btn')?.addEventListener('click', handleUncheckAll);
-      document.getElementById('step1-check-all-btn')?.addEventListener('click', handleCheckAll);
-      document.getElementById('step1-go-groups-cta')?.addEventListener('click', () => goToStep('groups'));
-      bindAttendanceListAndFilterEvents();
-
-      // Stationstimer & Rotation
-      document.getElementById('station-timer-toggle-btn')?.addEventListener('click', toggleStationTimer);
-      document.getElementById('station-rotate-btn')?.addEventListener('click', rotateStationsNow);
-      document.getElementById('station-signal-btn')?.addEventListener('click', playRinkSignal);
-      document.getElementById('station-timer-reset-btn')?.addEventListener('click', resetStationTimer);
-      document.querySelectorAll('[data-timer-mins]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mins = Number(btn.getAttribute('data-timer-mins'));
-          if (mins > 0) setStationTimerMinutes(mins);
-        });
-      });
-
-      // Flik 2: Grupper
-      document.getElementById('step2-buddy-modal-btn')?.addEventListener('click', () => {
-        buddyModalOpen = true;
-        renderModals();
-      });
-      document.getElementById('step2-copy-btn')?.addEventListener('click', handleCopyForParents);
-      document.getElementById('step2-parent-view-btn')?.addEventListener('click', () => {
-        state.rinkSideMode = true;
-        renderApp();
-      });
-      document.getElementById('step2-go-manage-btn')?.addEventListener('click', () => goToStep('manage'));
-      document.getElementById('step2-reset-manual-btn')?.addEventListener('click', handleResetManualMoves);
-      document.getElementById('empty-go-attendance-btn')?.addEventListener('click', () => goToStep('attendance'));
-
-      document.querySelectorAll('[data-sort-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.getAttribute('data-sort-mode');
-          if (['level', 'balanced', 'age'].includes(mode)) {
-            triggerHaptic(10);
-            state.sortMode = mode;
-            saveState();
-            renderApp();
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-jump-zone]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const zid = btn.getAttribute('data-jump-zone');
-          if (zid) selectedZoneId = zid;
-          goToStep('practice');
-        });
-      });
-
-      document.querySelectorAll('[data-swap-toggle]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const pid = btn.getAttribute('data-swap-toggle');
-          state.swappingPlayerId = state.swappingPlayerId === pid ? null : pid;
-          renderApp();
-        });
-      });
-
-      document.querySelectorAll('[data-assign-color]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const raw = btn.getAttribute('data-assign-color') || '';
-          const [pid, cid] = raw.split('::');
-          if (pid && cid) handleAssignManualColor(pid, cid);
-        });
-      });
-
-      // Flik 3: Passplan
-      document.getElementById('practice-fullscreen-btn')?.addEventListener('click', () => {
-        triggerHaptic(12);
-        state.rinkFullscreenMode = true;
-        renderApp();
-      });
-      document.getElementById('practice-random-full-btn')?.addEventListener('click', randomizeFullPractice);
-      document.getElementById('practice-save-custom-btn')?.addEventListener('click', saveCurrentAsCustomSession);
-      document.getElementById('practice-title-input')?.addEventListener('input', (e) => {
-        state.practice.name = e.target.value;
-        saveState();
-      });
-      document.getElementById('practice-disco-toggle-btn')?.addEventListener('click', () => {
-        triggerHaptic(12);
-        state.practice.discoMode = !state.practice.discoMode;
-        saveState();
-        renderApp();
-      });
-
-      document.querySelectorAll('[data-apply-template]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tid = btn.getAttribute('data-apply-template');
-          if (tid) applyPracticeTemplate(tid);
-        });
-      });
-
-      document.querySelectorAll('[data-select-zone]').forEach((el) => {
-        el.addEventListener('click', () => {
-          const zid = el.getAttribute('data-select-zone');
-          if (zid) {
-            triggerHaptic(8);
-            selectedZoneId = zid;
-            renderApp();
-          }
-        });
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            const zid = el.getAttribute('data-select-zone');
-            if (zid) {
-              selectedZoneId = zid;
-              renderApp();
-            }
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-drill-cat]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(8);
-          state.drillCategoryFilter = btn.getAttribute('data-drill-cat') || 'Alla';
-          renderApp();
-        });
-      });
-
-      document.querySelectorAll('[data-quick-pick-drill]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const did = btn.getAttribute('data-quick-pick-drill');
-          const z = state.practice.zones.find((item) => item.id === selectedZoneId) || state.practice.zones[0];
-          const drill = getDrillById(did);
-          if (z && drill) {
-            triggerHaptic(12);
-            z.drillId = drill.id;
-            z.note = drill.coachTip;
-            saveState();
-            renderApp();
-            showToast(`${z.name}: satte "${drill.title}".`);
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-random-zone]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const zid = btn.getAttribute('data-random-zone');
-          if (zid) randomizeSingleZone(zid);
-        });
-      });
-
-      document.querySelectorAll('[data-zone-drill]').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          const zid = sel.getAttribute('data-zone-drill');
-          const z = state.practice.zones.find((item) => item.id === zid);
-          if (z) {
-            z.drillId = sel.value;
-            saveState();
-            renderApp();
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-zone-minutes]').forEach((inp) => {
-        inp.addEventListener('change', () => {
-          const zid = inp.getAttribute('data-zone-minutes');
-          const z = state.practice.zones.find((item) => item.id === zid);
-          if (z) {
-            z.minutes = Math.max(5, Math.min(60, Number(inp.value) || 15));
-            recalculatePracticeMinutes();
-            saveState();
-            renderApp();
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-zone-note]').forEach((inp) => {
-        inp.addEventListener('input', () => {
-          const zid = inp.getAttribute('data-zone-note');
-          const z = state.practice.zones.find((item) => item.id === zid);
-          if (z) {
-            z.note = inp.value;
-            saveState();
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-load-session]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-load-session');
-          if (sid) loadCustomSession(sid);
-        });
-      });
-
-      document.querySelectorAll('[data-delete-session]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-delete-session');
-          if (sid) deleteCustomSession(sid);
-        });
-      });
-
-      // Flik 4: Lag & Delning
-      document.querySelectorAll('[data-jersey-preset]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const preset = btn.getAttribute('data-jersey-preset');
-          if (preset) applyJerseyPreset(preset);
-        });
-      });
-
-      document.getElementById('step3-new-color-input')?.addEventListener('input', (e) => {
-        newColorName = e.target.value;
-      });
-      document.getElementById('step3-add-color-btn')?.addEventListener('click', handleAddColor);
-      document.getElementById('step3-reset-colors-btn')?.addEventListener('click', handleResetColors);
-      document.getElementById('step3-uncheck-btn')?.addEventListener('click', handleUncheckAll);
-      document.getElementById('step3-clear-all-btn')?.addEventListener('click', handleClearForNewSession);
-      document.getElementById('step3-load-demo-btn')?.addEventListener('click', handleLoadDemoRoster);
-      document.getElementById('step3-clear-code-btn')?.addEventListener('click', handleTeamLogout);
-
-      document.querySelectorAll('[data-swatch-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(8);
-          selectedSwatchIdx = Number(btn.getAttribute('data-swatch-idx')) || 0;
-          renderApp();
-        });
-      });
-
-      document.querySelectorAll('[data-toggle-color]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const cid = btn.getAttribute('data-toggle-color');
-          if (cid) toggleColorActive(cid);
-        });
-      });
-
-      document.querySelectorAll('[data-delete-color]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const cid = btn.getAttribute('data-delete-color');
-          if (cid) handleDeleteColor(cid);
-        });
-      });
-
-      document.getElementById('step3-open-code-btn')?.addEventListener('click', () => {
-        codeInput = state.teamCode || generateStrongTeamCode();
-        codeError = '';
-        loginModalOpen = true;
-        renderModals();
-      });
-
-      document.getElementById('step3-regen-code-btn')?.addEventListener('click', handleRegenerateStrongCode);
-
-      document.getElementById('step3-native-share-btn')?.addEventListener('click', async () => {
-        const shareUrl = getShareUrlWithCode(true);
-        const activeCode = (state.teamCode || '').trim().toUpperCase();
-        try {
-          await navigator.share({
-            title: `Isbus — Lagpaket (${activeCode})`,
-            text: `Här är dagens trupp, närvaro och passplan i Isbus (${activeCode}):`,
-            url: shareUrl
-          });
-        } catch {
-          // Användaren avbröt delningsmenyn
         }
-      });
-
-      document.getElementById('step3-copy-link-btn')?.addEventListener('click', () => {
-        const shareUrl = getShareUrlWithCode(true);
-        const activeCode = (state.teamCode || '').trim().toUpperCase();
-        copyTextToClipboard(shareUrl, `Länk med hela lagpaketet (${activeCode}) kopierad!`);
-      });
-
-      document.getElementById('step3-export-btn')?.addEventListener('click', exportRosterBackup);
-      document.getElementById('step3-import-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) importRosterBackupFile(file);
-        e.target.value = '';
-      });
-
-      // Flik 5: Skott & Mål (Jumbotron)
-      document.querySelectorAll('[data-add-shot]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const side = btn.getAttribute('data-add-shot');
-          if (side === 'home' || side === 'away') handleAddShot(side);
-        });
-      });
-
-      document.querySelectorAll('[data-add-goal]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const side = btn.getAttribute('data-add-goal');
-          if (side === 'home' || side === 'away') handleAddGoal(side);
-        });
-      });
-
-      document.querySelectorAll('[data-shot-name-side]').forEach((inp) => {
-        inp.addEventListener('input', () => {
-          const side = inp.getAttribute('data-shot-name-side');
-          if (side === 'home') state.shots.homeName = inp.value;
-          else if (side === 'away') state.shots.awayName = inp.value;
-          saveState();
-        });
-      });
-
-      document.querySelectorAll('[data-shot-period]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const period = btn.getAttribute('data-shot-period');
-          if (['P1', 'P2', 'P3', 'ÖT'].includes(period)) {
-            triggerHaptic(10);
-            state.shots.period = period;
-            saveState();
-            renderApp();
-          }
-        });
-      });
-
-      document.getElementById('shots-swap-sides-btn')?.addEventListener('click', () => {
-        triggerHaptic(12);
-        state.shots.swappedSides = !state.shots.swappedSides;
-        saveState();
-        renderApp();
-        showToast('Bytte sida på lagen på matchtavlan.');
-      });
-
-      document.getElementById('shots-undo-btn')?.addEventListener('click', handleUndoShotOrGoal);
-      document.getElementById('shots-copy-btn')?.addEventListener('click', handleCopyShotsSummary);
-      document.getElementById('shots-reset-btn')?.addEventListener('click', handleResetShots);
-
-      // Flik 6: Slipning & Trafikljus
-      document.getElementById('sharp-default-hollow')?.addEventListener('change', (e) => {
-        state.sharpening.defaultHollow = e.target.value;
-        saveState();
-        renderApp();
-        showToast(`Standardskål satt till ${e.target.value}.`);
-      });
-
-      document.getElementById('sharp-copy-queue-btn')?.addEventListener('click', handleCopySharpeningQueue);
-
-      document.querySelectorAll('[data-sharp-filter]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          triggerHaptic(8);
-          state.sharpeningFilter = btn.getAttribute('data-sharp-filter') || 'all';
-          renderApp();
-        });
-      });
-
-      document.querySelectorAll('[data-mark-sharpened]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const pid = btn.getAttribute('data-mark-sharpened');
-          if (!pid) return;
-          triggerHaptic(16);
-          const todayIso = getTodayIso();
-          const prev = state.sharpening.records[pid] || {};
-          state.sharpening.records[pid] = {
-            ...prev,
-            hollow: prev.hollow || state.sharpening.defaultHollow,
-            lastSharpenedIso: todayIso,
-            lastSharpened: todayIso,
-            urgentFlag: false
-          };
-          saveState();
-          renderApp();
-          showToast('Skridskorna är markerade som nyslipade idag!');
-        });
-      });
-
-      document.querySelectorAll('[data-flag-skate]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const pid = btn.getAttribute('data-flag-skate');
-          if (!pid) return;
-          triggerHaptic([15, 30]);
-          const prev = state.sharpening.records[pid] || {};
-          const nextFlag = !prev.urgentFlag;
-          state.sharpening.records[pid] = {
-            ...prev,
-            hollow: prev.hollow || state.sharpening.defaultHollow,
-            urgentFlag: nextFlag
-          };
-          saveState();
-          renderApp();
-          showToast(nextFlag ? 'Flaggad: ligger nu i "Att slipa nu"!' : 'Akutflaggan togs bort.');
-        });
-      });
-
-      document.querySelectorAll('[data-sharp-hollow]').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          const pid = sel.getAttribute('data-sharp-hollow');
-          if (!pid) return;
-          const prev = state.sharpening.records[pid] || {};
-          state.sharpening.records[pid] = { ...prev, hollow: sel.value };
-          saveState();
-          showToast('Skåldjupet sparades.');
-        });
-      });
-
-      document.querySelectorAll('[data-sharp-note]').forEach((inp) => {
-        inp.addEventListener('input', () => {
-          const pid = inp.getAttribute('data-sharp-note');
-          if (!pid) return;
-          const prev = state.sharpening.records[pid] || {};
-          state.sharpening.records[pid] = { ...prev, note: inp.value };
-          saveState();
-        });
       });
     }
 
@@ -5451,7 +5831,6 @@
       if (state.rinkSideMode) {
         appRoot.innerHTML = renderParentView();
         refreshLucideIcons();
-        bindEvents();
         renderToast();
         renderModals();
         return;
@@ -5460,7 +5839,6 @@
       if (state.rinkFullscreenMode) {
         appRoot.innerHTML = renderRinkFullscreenView();
         refreshLucideIcons();
-        bindEvents();
         renderToast();
         renderModals();
         return;
@@ -5485,7 +5863,6 @@
       `;
 
       refreshLucideIcons();
-      bindEvents();
       renderToast();
       renderModals();
     }
@@ -5493,6 +5870,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       applyThemeToDocument();
       checkIncomingSharedUrl();
+      initDelegatedEvents();
       renderApp();
     });
 
