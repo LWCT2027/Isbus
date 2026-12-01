@@ -1,7 +1,8 @@
-const CACHE_NAME = 'isbus-pwa-v8-prod';
+const CACHE_NAME = 'isbus-pwa-v10-fast';
 const APP_SHELL = [
   './',
   './index.html',
+  './qrcode-local.js',
   './manifest.json',
   './icon.svg',
   './apple-touch-icon.png',

@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Isbus är ett proffsverktyg för hockeyskola och ungdomslag i ishallen. Närvaro med ICE-nummer, tröjgrupper med kompislås, taktisk 60-minuters passplan, jumbotron-skotträknare med SV%, skridskoslipning med trafikljus och stationstimer." />
-  <meta name="keywords" content="Isbus, hockeyskola, närvaro, tröjgrupper, träningsplanerare, Tre Kronors Hockeyskola, skotträknare, räddningsprocent, skridskoslipning, stationstimer, ungdomshockey" />
+  <meta name="description" content="Isbus är en gratis och snabb webbapp för hockeyskola och ungdomslag. Kryssa närvaro, dela upp tröjgrupper, planera ispass, räkna skott och håll koll på skridskoslipning – funkar utan nät i ishallen." />
   <meta name="author" content="Isbus" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0B192C" id="meta-theme-color" />
@@ -19,12 +18,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="sv_SE" />
   <meta property="og:site_name" content="Isbus" />
-  <meta property="og:title" content="Isbus — Närvaro, Tröjgrupper, Passplan, Skott &amp; Slipning" />
-  <meta property="og:description" content="Snabbt, genomtänkt ishall- och tränarverktyg för ledare, materialare och föräldrar vid sargen." />
+  <meta property="og:title" content="Isbus – Närvaro, tröjgrupper, passplan, skott och slipning" />
+  <meta property="og:description" content="Enkel app för ledare och materialare i ishallen. Funkar direkt på mobilen, även utan mottagning." />
+  <meta property="og:image" content="./icon-512.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Isbus — Närvaro, Tröjgrupper, Passplan, Skott &amp; Slipning" />
-  <meta name="twitter:description" content="Håll koll på närvaro, tröjgrupper, passplan, skott och slipning direkt på mobilen i ishallen." />
-  <title>Isbus — Närvaro, Tröjgrupper, Passplan, Skott &amp; Slipning</title>
+  <meta name="twitter:title" content="Isbus – App för hockeyskola och ungdomslag" />
+  <meta name="twitter:description" content="Kryssa närvaro, gör jämna tröjgrupper, planera ispass, räkna skott och håll koll på slipning." />
+  <meta name="twitter:image" content="./icon-512.png" />
+  <title>Isbus – Närvaro, tröjgrupper, passplan, skott och slipning</title>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -33,16 +34,25 @@
       "inLanguage": "sv-SE",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Any",
-      "description": "Webbapp för närvaro, tröjgrupper, passplanering, skotträkning med räddningsprocent, skridskoslipning och stationstimer vid hockeyskola och ungdomsträning."
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "SEK"
+      },
+      "description": "Enkel och snabb webbapp för hockeyskola och ungdomshockey. Närvaro, tröjgrupper, passplan, skotträknare, skridskoslipning och stationstimer.",
+      "featureList": [
+        "Närvaro med föräldranummer",
+        "Tröjgrupper med kompislås",
+        "60-minuters passplan med övningar",
+        "Skotträknare med räddningsprocent",
+        "Skridskoslipning med status",
+        "Stationstimer med ljudsignal"
+      ]
     }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <!-- Lättviktigt QR-kodbibliotek för direkt skanning i omklädningsrummet -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <!-- Lokal 100% offline QR-kodgenerator (noll externa JS-beroenden) -->
+  <script src="./qrcode-local.js" defer></script>
 
   <style>
     /* ==========================================================================
@@ -90,12 +100,9 @@
       --nav-border: #E2E8F0;
 
       --rink-ice: #F0F7FF;
-      --rink-card-bg: #FFFFFF;
-      --rink-card-sel: #E0F2FE;
 
       --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-float: 0 10px 25px rgba(15, 23, 42, 0.14);
-      --radius-xs: 6px;
       --radius-control: 10px;
       --radius-md: 14px;
       --radius-card: 16px;
@@ -163,8 +170,6 @@
       --nav-border: #1E3250;
 
       --rink-ice: #0D1D33;
-      --rink-card-bg: #111E32;
-      --rink-card-sel: #193354;
 
       --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
       --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.5);
@@ -179,7 +184,7 @@
       overflow-x: hidden;
       background-color: var(--header-bg);
       color: var(--ink-primary);
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
@@ -258,8 +263,23 @@
       padding-right: var(--gutter-x);
     }
 
+    /* View Transitions API — mjuka, nativa app-övergångar mellan flikar och vyer */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 160ms;
+      animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+      }
+    }
+
     /* Toppbar & Navigation — pixel-perfect safe-area för både webbläsare & hemskärms-webapp */
     .header-bar {
+      view-transition-name: app-header;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -333,6 +353,7 @@
 
     /* Mobil (<768px): Fast Bottenmeny tätt och snyggt ovanför hem-strecket */
     .mobile-bottom-nav {
+      view-transition-name: app-bottom-nav;
       position: fixed;
       bottom: 0;
       left: 0;
@@ -424,28 +445,6 @@
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-card);
       padding: clamp(14px, 2vw, 18px);
-    }
-
-    .section-stack {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(12px, 2vw, 16px);
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: clamp(17px, 2.2vw, 21px);
-      font-weight: 800;
-      color: var(--ink-primary);
-      letter-spacing: -0.01em;
-      line-height: 1.2;
-    }
-
-    .section-subtitle {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--ink-secondary);
-      line-height: 1.4;
     }
 
     .section-kicker {
@@ -712,7 +711,7 @@
     }
 
     .rink-stage svg text {
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -1106,6 +1105,12 @@
   </style>
 </head>
 <body>
+  <noscript>
+    <div style="max-width:640px;margin:40px auto;padding:20px;font-family:system-ui,sans-serif;color:#0F172A;background:#FFFFFF;border-radius:12px;">
+      <h1>Isbus – App för hockeyskola och ungdomslag</h1>
+      <p>Kryssa närvaro, dela upp jämna tröjgrupper, planera ispass, räkna skott och håll koll på skridskoslipning direkt i ishallen. Slå på JavaScript i webbläsaren för att starta appen.</p>
+    </div>
+  </noscript>
   <div id="toast-root" aria-live="polite"></div>
   <div id="app-root"></div>
   <div id="modal-root"></div>
@@ -1605,7 +1610,7 @@
           <span>${escapeHtml(toastMessage)}</span>
         </div>
       `;
-      refreshLucideIcons();
+      renderIcons();
     }
 
     function playRinkSignal() {
@@ -1741,7 +1746,7 @@
       state.shiftTimer.endTime = (state.timer.running && nextSec > 0) ? (Date.now() + nextSec * 1000) : null;
       saveState();
       renderApp();
-      showToast(nextSec > 0 ? `Bytestuta aktiv: tutar var ${nextSec}:e sekund under passet.` : 'Bytestuta avstängd.');
+      showToast(nextSec > 0 ? `Bytestimer på: piper var ${nextSec}:e sekund under passet.` : 'Bytestimer av.');
     }
 
     function handleTimerTick() {
@@ -2349,7 +2354,7 @@
       link.click();
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Säkerhetskopia sparad som JSON-fil.');
+      showToast('Filen är sparad.');
     }
 
     function importRosterBackupFile(file) {
@@ -2393,7 +2398,7 @@
           cleanInvalidBuddyPairs();
           saveState();
           renderApp();
-          showToast('Säkerhetskopian är inläst!');
+          showToast('Filen är inläst!');
         } catch (err) {
           console.error('Kunde inte läsa filen:', err);
           showToast('Kunde inte läsa JSON-filen.');
@@ -3185,7 +3190,7 @@
     let codeError = '';
     let selectedZoneId = state.practice?.zones?.[0]?.id || 'z1';
 
-    const FALLBACK_ICONS = {
+    const APP_ICONS = {
       'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
       'arrow-left-right': '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
       'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -3245,15 +3250,10 @@
       'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
     };
 
-    function refreshLucideIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-        return;
-      }
-      // Offline-fallback i ishall utan nätverk: rendera inbyggda SVG-ikoner
+    function renderIcons() {
       document.querySelectorAll('i[data-lucide]').forEach((el) => {
         const name = el.getAttribute('data-lucide');
-        const inner = FALLBACK_ICONS[name] || '<circle cx="12" cy="12" r="8"/>';
+        const inner = APP_ICONS[name] || '<circle cx="12" cy="12" r="8"/>';
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.setAttribute('fill', 'none');
@@ -3269,22 +3269,36 @@
       });
     }
 
+    function runViewTransition(updateFn) {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof document.startViewTransition === 'function' && !reducedMotion) {
+        document.startViewTransition(() => updateFn());
+      } else {
+        updateFn();
+      }
+    }
+
     function toggleTheme() {
       triggerHaptic(10);
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyThemeToDocument();
-      saveState();
-      renderApp();
-      showToast(state.theme === 'dark' ? 'Hall-läge (Mörkt läge) aktiverat.' : 'Is-kontrast (Ljust läge) aktiverat.');
+      runViewTransition(() => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyThemeToDocument();
+        saveState();
+        renderApp();
+      });
+      showToast(state.theme === 'dark' ? 'Mörkt läge på.' : 'Ljust läge på.');
     }
 
     function goToStep(step) {
+      if (state.activeStep === step) return;
       triggerHaptic(8);
-      state.activeStep = step;
-      state.swappingPlayerId = null;
-      saveState();
-      renderApp();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      runViewTransition(() => {
+        state.activeStep = step;
+        state.swappingPlayerId = null;
+        saveState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
     }
 
     function toggleAttendance(id) {
@@ -3330,7 +3344,7 @@
       }
       saveState();
       renderApp();
-      showToast('Exempeltrupp med 16 barn inlagd!');
+      showToast('16 exempelbarn inlagda!');
     }
 
     function handleUncheckAll() {
@@ -3789,7 +3803,7 @@
                     </span>
                   </div>
                   <p style="margin:2px 0 0;font-size:11.5px;color:#94A3B8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    ${state.teamCode ? `Lagkod: ${escapeHtml(state.teamCode)}` : 'Sparas lokalt på enheten'}
+                    ${state.teamCode ? `Lagkod: ${escapeHtml(state.teamCode)}` : 'Sparat på mobilen'}
                   </p>
                 </div>
               </div>
@@ -3808,11 +3822,11 @@
                   id="header-theme-toggle-btn"
                   class="btn"
                   aria-label="Växla mellan ljust och mörkt hall-läge"
-                  title="${state.theme === 'dark' ? 'Byt till Ljust läge (Is-kontrast)' : 'Byt till Mörkt läge (Hall/Läktare)'}"
+                  title="${state.theme === 'dark' ? 'Byt till ljust läge' : 'Byt till mörkt läge'}"
                   style="padding:8px 11px;min-height:40px;font-size:12.5px;background:var(--header-surface);color:#F8FAFC;border-color:var(--header-border);"
                 >
                   <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" style="width:16px;height:16px;color:${state.theme === 'dark' ? '#FBBF24' : '#38BDF8'};"></i>
-                  <span class="sm-inline-label">${state.theme === 'dark' ? 'Ljust' : 'Hall-läge'}</span>
+                  <span class="sm-inline-label">${state.theme === 'dark' ? 'Ljust' : 'Mörkt'}</span>
                 </button>
 
                 <button
@@ -3972,7 +3986,7 @@
             </p>
             <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);max-width:460px;">
               ${state.players.length === 0
-                ? 'Lägg till barn manuellt eller ladda en färdig exempeltrupp på 16 barn för att prova alla funktioner vid sargen direkt.'
+                ? 'Lägg till barn själv eller testa med 16 exempelbarn.'
                 : 'Prova ett annat sökord eller nollställ filtret på födelseår ovan.'}
             </p>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:4px;">
@@ -3983,7 +3997,7 @@
               ${state.players.length === 0
                 ? `<button type="button" id="empty-load-demo-btn" class="btn btn-ice">
                     <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
-                    <span>Ladda exempeltrupp (16 barn)</span>
+                    <span>Testa med 16 barn</span>
                   </button>`
                 : `<button type="button" id="empty-reset-search-btn" class="btn btn-soft">
                     <span>Visa alla i listan</span>
@@ -4087,7 +4101,7 @@
 
       const clearBtn = document.getElementById('step1-search-clear-btn');
       if (clearBtn) clearBtn.style.display = state.searchQuery ? 'inline-flex' : 'none';
-      refreshLucideIcons();
+      renderIcons();
     }
 
     function renderStep1() {
@@ -4097,10 +4111,10 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <h2 style="margin:0;font-size:clamp(18px,2.2vw,21px);font-weight:800;color:var(--ink-primary);">
-                  Närvaro vid sargen
+                  Närvaro
                 </h2>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Tryck på ett barns rad för att bocka i eller ur. ICE-ikonen ringer vårdnadshavare direkt.
+                  Tryck på ett barn för att kryssa i. Telefonknappen ringer föräldern.
                 </p>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:7px;">
@@ -4129,7 +4143,7 @@
                 type="search"
                 id="step1-search-input"
                 value="${escapeHtml(state.searchQuery)}"
-                placeholder="Sök namn, födelseår eller ICE-nummer..."
+                placeholder="Sök namn, år eller telefon..."
                 autocomplete="off"
                 class="input-field"
                 style="padding-left:40px;padding-right:42px;"
@@ -4232,7 +4246,7 @@
                 style="padding:6px 10px;min-height:36px;font-size:12px;"
                 title="Loopande bytestuta vid smålagsspel (Av / 45s / 60s / 90s)"
               >
-                <span>Bytestuta: <strong class="js-shift-timer-readout">${shiftLabel}</strong></span>
+                <span>Bytestimer: <strong class="js-shift-timer-readout">${shiftLabel}</strong></span>
               </button>
 
               <button type="button" id="station-signal-btn" class="btn btn-soft" style="padding:6px 10px;min-height:36px;font-size:12px;" title="Spela bytessignal">
@@ -4267,7 +4281,7 @@
                   Tröjgrupper (${presentPlayers.length} på isen)
                 </h2>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Jämna lag med kompis-lås, styrkebalans och direkt koppling till passplanens stationer.
+                  Dela upp barnen i jämna lag. Lås ihop kompisar eller byt tröja själv.
                 </p>
               </div>
 
@@ -4320,8 +4334,8 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;flex:1;">
                 ${[
-                  { id: 'level', icon: 'layers', title: 'Lika nivå', desc: 'Liknande åkning' },
-                  { id: 'balanced', icon: 'shuffle', title: 'Jämna lag', desc: 'Jämn styrkesnitt' },
+                  { id: 'level', icon: 'layers', title: 'Lika nivå', desc: 'Samma nivå' },
+                  { id: 'balanced', icon: 'shuffle', title: 'Jämna lag', desc: 'Blandad nivå' },
                   { id: 'age', icon: 'calendar', title: 'Efter ålder', desc: 'Samma årskull' }
                 ].map((m) => {
                   const selected = state.sortMode === m.id;
@@ -4355,8 +4369,8 @@
           ${presentPlayers.length === 0
             ? `<div class="card empty-state-box" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
                 <i data-lucide="user-check" style="width:34px;height:34px;color:var(--ink-muted);"></i>
-                <p style="margin:0;font-size:16px;font-weight:800;">Ingen är markerad som på isen ännu</p>
-                <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">Bocka av vilka barn som är på plats under Närvaro så delas tröjorna upp direkt.</p>
+                <p style="margin:0;font-size:16px;font-weight:800;">Inga barn ikryssade än</p>
+                <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">Kryssa i vilka barn som är här under Närvaro så delas lagen upp automatiskt.</p>
                 <button type="button" id="empty-go-attendance-btn" class="btn btn-emerald">
                   <i data-lucide="check-square" style="width:17px;height:17px;"></i>
                   <span>Gå till Närvaro</span>
@@ -4623,7 +4637,7 @@
       `;
     }
 
-    /* Fullskärmsläge för Isrinken ("Visa vid sargen") */
+    /* Fullskärmsläge för Isrinken ("Hel skärm") */
     function renderRinkFullscreenView() {
       return `
         <div style="min-height:100vh;min-height:100dvh;background:#050C16;color:#F8FAFC;padding:calc(clamp(12px,2.5vw,24px) + var(--safe-top)) calc(clamp(14px,2.5vw,24px) + var(--safe-right)) calc(clamp(18px,3vw,28px) + var(--safe-bottom)) calc(clamp(14px,2.5vw,24px) + var(--safe-left));display:flex;flex-direction:column;gap:16px;">
@@ -4635,7 +4649,7 @@
                 </div>
                 <div>
                   <div style="font-size:11.5px;font-weight:700;color:#6EE7B7;text-transform:uppercase;letter-spacing:0.05em;">
-                    Sarg- &amp; båsläge
+                    Hel skärm vid sargen
                   </div>
                   <div style="font-size:16px;font-weight:800;color:#FFFFFF;">
                     ${escapeHtml(state.practice.name)}
@@ -4653,7 +4667,7 @@
                   <span>Rotera tröjor</span>
                 </button>
                 <button type="button" id="station-shift-cycle-btn" class="btn t-nums" style="min-height:48px;padding:10px 14px;background:${state.shiftTimer.intervalSec > 0 ? '#0284C7' : '#172B46'};color:#FFFFFF;border-color:#2C486E;">
-                  <span>Bytestuta: <strong class="js-shift-timer-readout">${state.shiftTimer.intervalSec > 0 ? (state.timer.running ? `${state.shiftTimer.remainingSec}s` : `${state.shiftTimer.intervalSec}s`) : 'Av'}</strong></span>
+                  <span>Bytestimer: <strong class="js-shift-timer-readout">${state.shiftTimer.intervalSec > 0 ? (state.timer.running ? `${state.shiftTimer.remainingSec}s` : `${state.shiftTimer.intervalSec}s`) : 'Av'}</strong></span>
                 </button>
                 <button type="button" id="fs-signal-btn" class="btn" style="min-height:48px;padding:10px 14px;background:#172B46;color:#FFFFFF;border-color:#2C486E;">
                   <i data-lucide="volume-2" style="width:17px;height:17px;"></i>
@@ -4752,14 +4766,14 @@
                   Passplan (${totalMins} min)
                 </h2>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Taktisk isrink med aktiva tröjfärger per station, övningsfilter och sarg-läge i helskärm.
+                  Bygg dagens ispass. Tryck på en yta på isen för att byta övning.
                 </p>
               </div>
 
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
                 <button type="button" id="practice-fullscreen-btn" class="btn btn-dark">
                   <i data-lucide="maximize-2" style="width:16px;height:16px;"></i>
-                  <span>Visa vid sargen</span>
+                  <span>Hel skärm</span>
                 </button>
                 <button type="button" id="practice-random-full-btn" class="btn btn-ice">
                   <i data-lucide="dices" style="width:17px;height:17px;"></i>
@@ -4822,8 +4836,8 @@
           <div class="rink-grid-layout">
             <div class="card" style="display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--ink-primary);">Taktisk isrink &amp; tröjrotation</h3>
-                <span style="font-size:12px;font-weight:600;color:var(--ink-muted);">Prickarna visar aktiv tröjfärg per yta</span>
+                <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--ink-primary);">Isen &amp; stationer</h3>
+                <span style="font-size:12px;font-weight:600;color:var(--ink-muted);">Prickarna visar vilka tröjor som är där</span>
               </div>
 
               ${renderTacticalRinkSvg(false)}
@@ -4972,7 +4986,7 @@
             <h3 style="margin:0 0 10px;font-size:16px;font-weight:800;color:var(--ink-primary);">Egna sparade pass</h3>
             ${state.customSessions.length === 0
               ? `<div class="empty-state-box">
-                  <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">Inga egna pass sparade ännu. Klicka på <strong>Spara pass</strong> ovan när du har satt ett upplägg du vill återanvända.</p>
+                  <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">Inga sparade pass än. Tryck på <strong>Spara pass</strong> när du vill spara ett upplägg.</p>
                 </div>`
               : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;">
                   ${state.customSessions.map((s) => `
@@ -5017,7 +5031,7 @@
                   Tröjfärger &amp; Snabbpaket
                 </h2>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Välj ett färdigt tröjpaket med ett tryck eller anpassa lagets egna tröjfärger.
+                  Välj ett färdigt paket eller lägg till egna tröjfärger.
                 </p>
               </div>
               <button type="button" id="step3-reset-colors-btn" class="btn btn-soft" style="min-height:38px;font-size:12.5px;">
@@ -5127,9 +5141,9 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;">
             <div class="card" style="display:flex;flex-direction:column;gap:14px;">
               <div>
-                <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink-primary);">Säker Lagkod &amp; Direktdelning (QR / Länk)</h3>
+                <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink-primary);">Dela med andra ledare</h3>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Delar en kodad ögonblicksbild av dagens närvaro (${presentCount}/${state.players.length} barn), tröjgrupper och passplan direkt till en annan ledares mobil – helt utan konto eller server.
+                  Skicka dagens lista (${presentCount}/${state.players.length} barn), lag och passplan till en annan ledare. Inget konto behövs.
                 </p>
               </div>
 
@@ -5137,13 +5151,13 @@
                 <div class="qr-box">
                   ${qrSvg
                     ? qrSvg
-                    : `<span style="font-size:11px;color:#64748B;text-align:center;">QR redo vid nätverk</span>`
+                    : `<span style="font-size:11px;color:#64748B;text-align:center;">Kunde inte skapa QR-kod</span>`
                   }
                 </div>
 
                 <div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:9px;">
                   <div>
-                    <div style="font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Säker lagkod</div>
+                    <div style="font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Lagkod</div>
                     <div class="t-nums" style="font-size:19px;font-weight:800;color:var(--ink-primary);letter-spacing:0.04em;word-break:break-all;">
                       ${escapeHtml(activeCode)}
                     </div>
@@ -5158,17 +5172,17 @@
                     ${canNativeShare
                       ? `<button type="button" id="step3-native-share-btn" class="btn btn-emerald" style="min-height:40px;padding:8px 12px;font-size:12.5px;">
                           <i data-lucide="send" style="width:14px;height:14px;"></i>
-                          <span>Dela lagpaket (SMS/AirDrop)</span>
+                          <span>Dela länk</span>
                         </button>`
                       : ''
                     }
                     <button type="button" id="step3-copy-link-btn" class="btn ${canNativeShare ? 'btn-ice' : 'btn-emerald'}" style="min-height:40px;padding:8px 12px;font-size:12.5px;">
                       <i data-lucide="link" style="width:14px;height:14px;"></i>
-                      <span>Kopiera länk med all data</span>
+                      <span>Kopiera länk</span>
                     </button>
                     <button type="button" id="step3-regen-code-btn" class="btn btn-soft" style="min-height:40px;padding:8px 12px;font-size:12.5px;">
                       <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
-                      <span>Slumpa ny kod</span>
+                      <span>Ny kod</span>
                     </button>
                     <button type="button" id="step3-open-code-btn" class="btn btn-soft" style="min-height:40px;padding:8px 11px;font-size:12.5px;">
                       <i data-lucide="pencil" style="width:14px;height:14px;"></i>
@@ -5179,27 +5193,27 @@
               </div>
 
               <div style="background:var(--accent-ice-soft);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink-primary);line-height:1.45;">
-                <strong>Så får en annan ledare upp infon:</strong> När kollegan skannar din QR-kod eller klickar på länken (t.ex. i SMS/WhatsApp) frågar Isbus om lagpaketet ska läsas in. Obs! Eftersom ingen molndatabas används är delningen en <em>ögonblicksbild</em> – gör du ändringar senare visar du bara QR-koden eller skickar länken igen.
+                <strong>Så funkar det:</strong> När en annan ledare skannar QR-koden eller öppnar länken läses listan in på deras mobil. Ändrar du något senare, dela bara igen.
               </div>
             </div>
 
             <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
               <div style="display:flex;flex-direction:column;gap:10px;">
                 <div>
-                  <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink-primary);">Säkerhetskopia &amp; Trupp</h3>
+                  <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink-primary);">Spara fil &amp; rensa</h3>
                   <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                    Spara truppen, passplanerna och slipstatus som en JSON-fil eller nollställ inför nytt pass.
+                    Spara hela listan som en fil på mobilen, eller rensa inför en ny säsong.
                   </p>
                 </div>
 
                 <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:2px;">
                   <button type="button" id="step3-export-btn" class="btn btn-ice" style="font-size:12.5px;">
                     <i data-lucide="download" style="width:15px;height:15px;"></i>
-                    <span>Spara backup (.json)</span>
+                    <span>Spara fil</span>
                   </button>
                   <label class="btn btn-soft" style="font-size:12.5px;cursor:pointer;">
                     <i data-lucide="upload" style="width:15px;height:15px;"></i>
-                    <span>Läs in backupfil</span>
+                    <span>Ladda fil</span>
                     <input type="file" id="step3-import-input" accept="application/json,.json" style="display:none;" />
                   </label>
                 </div>
@@ -5212,7 +5226,7 @@
                 </button>
                 <button type="button" id="step3-load-demo-btn" class="btn btn-soft" style="font-size:12.5px;">
                   <i data-lucide="users" style="width:15px;height:15px;"></i>
-                  <span>Ladda exempeltrupp</span>
+                  <span>Lägg in exempelbarn</span>
                 </button>
                 <button type="button" id="step3-clear-all-btn" class="btn btn-soft-coral" style="font-size:12.5px;">
                   <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
@@ -5249,10 +5263,10 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
               <div>
                 <h2 style="margin:0;font-size:clamp(18px,2.2vw,21px);font-weight:800;color:var(--ink-primary);">
-                  Matchtavla — Skott &amp; Mål
+                  Skott &amp; mål
                 </h2>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Räkna skott per period och se målvakternas räddningsprocent (SV%) direkt.
+                  Räkna skott per period och se målvaktens räddningsprocent.
                 </p>
               </div>
 
@@ -5267,7 +5281,7 @@
                 </button>
                 <button type="button" id="shots-copy-btn" class="btn btn-emerald" style="min-height:38px;font-size:12.5px;">
                   <i data-lucide="copy" style="width:15px;height:15px;"></i>
-                  <span>Kopiera rapport</span>
+                  <span>Kopiera</span>
                 </button>
                 <button type="button" id="shots-reset-btn" class="btn btn-soft-coral" style="min-height:38px;font-size:12.5px;">
                   <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
@@ -5597,8 +5611,8 @@
           <div class="card empty-state-box">
             <p style="margin:0;font-size:15.5px;font-weight:800;color:var(--ink-primary);">
               ${state.players.length === 0
-                ? 'Inga barn inlagda i truppen ännu'
-                : (q ? 'Inget barn matchar sökningen i sliprummet' : (state.sharpeningFilter === 'queue' ? 'Snyggt! Inga skridskor står i slipkön just nu' : 'Inga skridskor matchar filtret'))}
+                ? 'Inga barn inlagda än'
+                : (q ? 'Inget barn matchar sökningen i sliprummet' : (state.sharpeningFilter === 'queue' ? 'Alla skridskor ser bra ut just nu' : 'Inga skridskor matchar filtret'))}
             </p>
             <p style="margin:6px 0 0;font-size:13px;color:var(--ink-secondary);">
               ${state.players.length === 0
@@ -5642,7 +5656,7 @@
                     style="flex:1;min-width:155px;padding:8px 12px;min-height:42px;font-size:12.5px;"
                   >
                     <i data-lucide="check" style="width:15px;height:15px;"></i>
-                    <span>${doneToday ? 'Slipat idag!' : 'Markera slipat idag'}</span>
+                    <span>${doneToday ? 'Slipat idag!' : 'Slipat idag'}</span>
                   </button>
 
                   <button
@@ -5659,7 +5673,7 @@
 
                 <div class="sharp-fields-grid">
                   <div>
-                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Skåldjup</label>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Skål</label>
                     <select data-sharp-hollow="${player.id}" class="input-field" style="min-height:38px;padding:6px 10px;font-size:12.5px;">
                       ${hollows.map((h) => `<option value="${escapeHtml(h)}" ${hollowVal === h ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
                     </select>
@@ -5676,7 +5690,7 @@
                     />
                   </div>
                   <div class="sharp-note-col">
-                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Notering i sliprummet</label>
+                    <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Notering</label>
                     <input
                       type="text"
                       data-sharp-note="${player.id}"
@@ -5699,7 +5713,7 @@
       if (listEl) listEl.innerHTML = renderSharpeningListMarkup();
       const clearBtn = document.getElementById('sharp-search-clear-btn');
       if (clearBtn) clearBtn.style.display = state.sharpeningSearchQuery ? 'inline-flex' : 'none';
-      refreshLucideIcons();
+      renderIcons();
     }
 
     function renderSharpeningTab() {
@@ -5714,10 +5728,10 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <h2 style="margin:0;font-size:clamp(18px,2.2vw,21px);font-weight:800;color:var(--ink-primary);">
-                  Skridskoslipning &amp; Trafikljus
+                  Slipning
                 </h2>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Grön = 0–14 d • Gul = 15–30 d • Röd = &gt;30 d eller flaggad med slöa skenor vid isen.
+                  Grön = nyss slipat • Gul = snart dags • Röd = behöver slipas.
                 </p>
               </div>
 
@@ -5739,7 +5753,7 @@
                 type="search"
                 id="sharp-search-input"
                 value="${escapeHtml(state.sharpeningSearchQuery || '')}"
-                placeholder="Sök spelare, storlek eller slipnotering..."
+                placeholder="Sök namn, storlek eller notering..."
                 autocomplete="off"
                 class="input-field"
                 style="padding-left:40px;padding-right:42px;"
@@ -5859,10 +5873,10 @@
 
       if (loginModalOpen) {
         html += `
-          <div class="modal-backdrop" id="login-modal-backdrop" data-modal-backdrop="login" role="dialog" aria-modal="true" aria-label="Säker lagkod">
+          <div class="modal-backdrop" data-modal-backdrop="login" role="dialog" aria-modal="true" aria-label="Lagkod">
             <form id="login-modal-form" class="card" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <h3 style="margin:0;font-size:18px;font-weight:800;">Säker lagkod</h3>
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Lagkod</h3>
                 <button type="button" id="close-login-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
                   <i data-lucide="x" style="width:16px;height:16px;"></i>
                 </button>
@@ -5905,7 +5919,7 @@
         const d = playerModal.data;
         const years = [...QUICK_BIRTH_YEARS, ...(showExtraYears ? EXTRA_BIRTH_YEARS : [])];
         html += `
-          <div class="modal-backdrop" id="player-modal-backdrop" data-modal-backdrop="player" role="dialog" aria-modal="true" aria-label="Spelaruppgifter">
+          <div class="modal-backdrop" data-modal-backdrop="player" role="dialog" aria-modal="true" aria-label="Spelaruppgifter">
             <form id="player-modal-form" class="card" style="width:100%;max-width:510px;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:15px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <h3 style="margin:0;font-size:19px;font-weight:800;">
@@ -5929,7 +5943,7 @@
                   />
                 </div>
                 <div>
-                  <label for="modal-player-ice" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">ICE-nummer (Vårdnadshavare)</label>
+                  <label for="modal-player-ice" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">Förälderns telefon</label>
                   <input
                     type="tel"
                     id="modal-player-ice"
@@ -6023,7 +6037,7 @@
                   </button>
                 </div>
                 <div>
-                  <label for="modal-player-note" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">Allergi / Trygghetsnotis (endast ledarvy)</label>
+                  <label for="modal-player-note" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">Notis till ledare (t.ex. allergi)</label>
                   <input
                     type="text"
                     id="modal-player-note"
@@ -6055,7 +6069,7 @@
       if (buddyModalOpen) {
         const sortedRoster = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'sv'));
         html += `
-          <div class="modal-backdrop" id="buddy-modal-backdrop" data-modal-backdrop="buddy" role="dialog" aria-modal="true" aria-label="Kompis-lås och Sära på">
+          <div class="modal-backdrop" data-modal-backdrop="buddy" role="dialog" aria-modal="true" aria-label="Kompis-lås och Sära på">
             <div class="card" style="width:100%;max-width:500px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <h3 style="margin:0;font-size:18px;font-weight:800;">Kompis-lås &amp; Sära på</h3>
@@ -6159,16 +6173,16 @@
       if (bulkImportModalOpen) {
         const preview = parseBulkImportText(bulkImportText);
         html += `
-          <div class="modal-backdrop" id="bulk-modal-backdrop" data-modal-backdrop="bulk" role="dialog" aria-modal="true" aria-label="Massimport av trupp">
+          <div class="modal-backdrop" data-modal-backdrop="bulk" role="dialog" aria-modal="true" aria-label="Massimport av trupp">
             <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:13px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <h3 style="margin:0;font-size:18px;font-weight:800;">Massimport (Klistra in lista)</h3>
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Lägg in många barn</h3>
                 <button type="button" id="close-bulk-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
                   <i data-lucide="x" style="width:16px;height:16px;"></i>
                 </button>
               </div>
               <p style="margin:0;font-size:13px;color:var(--ink-secondary);">
-                Klistra in rader direkt från <strong>Svenskalag, Laget.se eller Excel</strong>. Ett barn per rad — t.ex. <code>Liam Lindström, 2018, 070-123 45 67, MV</code>.
+                Klistra in namn från Svenskalag, Laget.se eller Excel. Ett barn per rad, t.ex. <code>Liam Lindström, 2018, 070-123 45 67, MV</code>.
               </p>
               <textarea
                 id="bulk-import-textarea"
@@ -6195,16 +6209,16 @@
         const sessions = state.attendanceHistory || [];
         const presentNow = getPresentPlayers().length;
         html += `
-          <div class="modal-backdrop" id="history-modal-backdrop" data-modal-backdrop="history" role="dialog" aria-modal="true" aria-label="Närvarohistorik och LOK-stöd">
+          <div class="modal-backdrop" data-modal-backdrop="history" role="dialog" aria-modal="true" aria-label="Närvarohistorik och LOK-stöd">
             <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <h3 style="margin:0;font-size:18px;font-weight:800;">Närvarohistorik &amp; LOK-stöd</h3>
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Loggade pass &amp; LOK</h3>
                 <button type="button" id="close-history-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
                   <i data-lucide="x" style="width:16px;height:16px;"></i>
                 </button>
               </div>
               <p style="margin:0;font-size:13px;color:var(--ink-secondary);">
-                Logga dagens närvaro i slutet av passet för att bygga säsongshistorik och exportera en Excel-klar CSV för LOK-stöd.
+                Spara dagens närvaro efter passet. Sen kan du ladda ner en CSV-fil till LOK-stödet.
               </p>
 
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -6249,7 +6263,7 @@
       if (customDrillModalOpen) {
         const myDrills = state.customDrills || [];
         html += `
-          <div class="modal-backdrop" id="drill-modal-backdrop" data-modal-backdrop="drill" role="dialog" aria-modal="true" aria-label="Egna övningar">
+          <div class="modal-backdrop" data-modal-backdrop="drill" role="dialog" aria-modal="true" aria-label="Egna övningar">
             <form id="custom-drill-form" class="card" style="width:100%;max-width:500px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:13px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <h3 style="margin:0;font-size:18px;font-weight:800;">Egna övningar i banken</h3>
@@ -6319,23 +6333,23 @@
         const pkgPlan = Array.isArray(incomingSharedPackage.pr) ? incomingSharedPackage.pr[0] : 'Passplan';
 
         html += `
-          <div class="modal-backdrop" id="shared-pkg-modal-backdrop" data-modal-backdrop="shared" role="dialog" aria-modal="true" aria-label="Delat lagpaket">
+          <div class="modal-backdrop" data-modal-backdrop="shared" role="dialog" aria-modal="true" aria-label="Delat lagpaket">
             <div class="card" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-ice-soft);color:var(--accent-ice-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                   <i data-lucide="download-cloud" style="width:20px;height:20px;"></i>
                 </div>
                 <div>
-                  <h3 style="margin:0;font-size:18px;font-weight:800;">Delat lagpaket hittades!</h3>
+                  <h3 style="margin:0;font-size:18px;font-weight:800;">Delad lista hittades</h3>
                   <div class="t-nums" style="font-size:12px;font-weight:700;color:var(--accent-ice-dark);">Lagkod: ${escapeHtml(pkgCode)}</div>
                 </div>
               </div>
               <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">
-                Vill du läsa in det delade lagpaketet till din mobil? Det innehåller <strong>${pkgCount} barn</strong> (${pkgPresent} markerade på plats), tröjindelning och passplanen <strong>"${escapeHtml(pkgPlan)}"</strong>.
+                Vill du ladda in listan på din mobil? Den har <strong>${pkgCount} barn</strong> (${pkgPresent} på plats), lag och passplanen <strong>"${escapeHtml(pkgPlan)}"</strong>.
               </p>
               <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
                 <button type="button" id="ignore-shared-pkg-btn" class="btn btn-soft">Ignorera</button>
-                <button type="button" id="accept-shared-pkg-btn" class="btn btn-emerald">Läs in på min enhet</button>
+                <button type="button" id="accept-shared-pkg-btn" class="btn btn-emerald">Ladda in</button>
               </div>
             </div>
           </div>
@@ -6344,7 +6358,7 @@
 
       if (confirmDialog) {
         html += `
-          <div class="modal-backdrop" id="confirm-modal-backdrop" data-modal-backdrop="confirm" role="dialog" aria-modal="true" aria-label="Bekräfta åtgärd">
+          <div class="modal-backdrop" data-modal-backdrop="confirm" role="dialog" aria-modal="true" aria-label="Bekräfta åtgärd">
             <div class="card" style="width:100%;max-width:410px;display:flex;flex-direction:column;gap:14px;">
               <h3 style="margin:0;font-size:18px;font-weight:800;">${escapeHtml(confirmDialog.title)}</h3>
               <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">${escapeHtml(confirmDialog.message)}</p>
@@ -6362,7 +6376,7 @@
       const hadPlayerModal = Boolean(root.querySelector('#player-modal-form'));
 
       root.innerHTML = html;
-      refreshLucideIcons();
+      renderIcons();
 
       const nextScrollEl = root.querySelector('.modal-backdrop > .card');
       if (nextScrollEl && prevScrollTop > 0) {
@@ -6789,7 +6803,7 @@
           case 'station-timer-toggle-btn':
           case 'fs-timer-toggle-btn': toggleStationTimer(); break;
           case 'header-manage-btn': goToStep('manage'); break;
-          case 'parent-close-btn': state.rinkSideMode = false; renderApp(); break;
+          case 'parent-close-btn': runViewTransition(() => { state.rinkSideMode = false; renderApp(); }); break;
           case 'parent-copy-btn':
           case 'step2-copy-btn': handleCopyForParents(); break;
           case 'parent-print-btn': window.print(); break;
@@ -6797,7 +6811,7 @@
           case 'station-rotate-btn': rotateStationsNow(); break;
           case 'fs-signal-btn':
           case 'station-signal-btn': playRinkSignal(); break;
-          case 'fs-close-btn': state.rinkFullscreenMode = false; syncWakeLock(); renderApp(); break;
+          case 'fs-close-btn': runViewTransition(() => { state.rinkFullscreenMode = false; syncWakeLock(); renderApp(); }); break;
           case 'station-shift-cycle-btn': cycleShiftTimer(); break;
           case 'station-timer-reset-btn': resetStationTimer(); break;
           case 'fs-draw-toggle-btn':
@@ -6852,15 +6866,17 @@
           case 'step1-check-all-btn': handleCheckAll(); break;
           case 'step1-go-groups-cta': goToStep('groups'); break;
           case 'step2-buddy-modal-btn': buddyModalOpen = true; renderModals(); break;
-          case 'step2-parent-view-btn': state.rinkSideMode = true; renderApp(); break;
+          case 'step2-parent-view-btn': runViewTransition(() => { state.rinkSideMode = true; renderApp(); }); break;
           case 'step2-go-manage-btn': goToStep('manage'); break;
           case 'step2-reset-manual-btn': handleResetManualMoves(); break;
           case 'empty-go-attendance-btn': goToStep('attendance'); break;
           case 'practice-fullscreen-btn':
             triggerHaptic(12);
-            state.rinkFullscreenMode = true;
-            syncWakeLock();
-            renderApp();
+            runViewTransition(() => {
+              state.rinkFullscreenMode = true;
+              syncWakeLock();
+              renderApp();
+            });
             break;
           case 'practice-random-full-btn': randomizeFullPractice(); break;
           case 'practice-copy-plan-btn': handleCopyPracticePlan(); break;
@@ -7065,7 +7081,7 @@
           const prev = state.sharpening.records[sharpHollowId] || {};
           state.sharpening.records[sharpHollowId] = { ...prev, hollow: target.value };
           saveState();
-          showToast('Skåldjupet sparades.');
+          showToast('Skålet sparades.');
         }
       });
 
@@ -7372,7 +7388,7 @@
 
       if (state.rinkSideMode) {
         appRoot.innerHTML = renderParentView();
-        refreshLucideIcons();
+        renderIcons();
         renderToast();
         renderModals();
         return;
@@ -7380,7 +7396,7 @@
 
       if (state.rinkFullscreenMode) {
         appRoot.innerHTML = renderRinkFullscreenView();
-        refreshLucideIcons();
+        renderIcons();
         bindRinkCanvasPointerEvents();
         renderToast();
         renderModals();
@@ -7405,7 +7421,7 @@
         </div>
       `;
 
-      refreshLucideIcons();
+      renderIcons();
       renderToast();
       renderModals();
     }

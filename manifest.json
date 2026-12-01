@@ -1,7 +1,7 @@
 {
-  "name": "Isbus — Tränarverktyg i ishallen",
+  "name": "Isbus – App för hockeyskola och ungdomslag",
   "short_name": "Isbus",
-  "description": "Närvaro med ICE-nummer, tröjgrupper med kompis-lås, taktisk 60-minuters passplan, skotträknare med SV%, skridskoslipning och stationstimer.",
+  "description": "Kryssa närvaro, dela upp jämna tröjgrupper, planera ispass, räkna skott och håll koll på skridskoslipning direkt i ishallen.",
   "lang": "sv-SE",
   "start_url": "./index.html",
   "scope": "./",
