@@ -8,6 +8,13 @@
   <meta name="author" content="Isbus" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0B192C" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Isbus" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="sv_SE" />
   <meta property="og:site_name" content="Isbus" />
@@ -87,8 +94,10 @@
 
       --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-float: 0 10px 25px rgba(15, 23, 42, 0.14);
-      --radius-card: 16px;
+      --radius-xs: 6px;
       --radius-control: 10px;
+      --radius-md: 14px;
+      --radius-card: 16px;
       --radius-pill: 999px;
       --container-max: 1120px;
       --gutter-x: clamp(12px, 3vw, 24px);
@@ -143,9 +152,6 @@
 
     *, *::before, *::after {
       box-sizing: border-box;
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     html {
@@ -153,6 +159,11 @@
       overflow-x: hidden;
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-synthesis-weight: none;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -165,8 +176,19 @@
       overflow-x: hidden;
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
+      font-family: inherit;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       line-height: 1.45;
       transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background-color: var(--bg-elevated);
     }
 
     /* Fasta sifferbredder så klockor & skotträknare aldrig hoppar */
@@ -356,15 +378,45 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-card);
-      padding: clamp(16px, 2.2vw, 22px);
+      padding: clamp(14px, 2.4vw, 22px);
     }
 
     .card-compact {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card);
+      border-radius: var(--radius-md);
       box-shadow: var(--shadow-card);
-      padding: clamp(14px, 1.8vw, 18px);
+      padding: clamp(13px, 1.8vw, 17px);
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2vw, 16px);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(17px, 2.2vw, 21px);
+      font-weight: 800;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .section-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
     }
 
     .btn {
@@ -624,6 +676,32 @@
 
     .rink-stage svg text {
       font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .rink-card-desktop {
+      display: none;
+    }
+
+    .rink-card-mobile {
+      display: block;
+    }
+
+    .rink-stage.is-large-mode .rink-card-desktop {
+      display: block;
+    }
+
+    .rink-stage.is-large-mode .rink-card-mobile {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .rink-card-desktop {
+        display: block;
+      }
+      .rink-card-mobile {
+        display: none;
+      }
     }
 
     .rink-stage.disco-mode {
@@ -679,7 +757,7 @@
       filter: brightness(0.95);
     }
 
-    /* Sammanhållen Stationstimer-rad (följer temat rent utan gradient) */
+    /* Sammanhållen Stationstimer (2 tydliga zoner: Primär kontroll + Verktygsrad) */
     .timer-banner {
       background-color: var(--bg-surface);
       border: 1.5px solid var(--border-subtle);
@@ -687,12 +765,84 @@
       color: var(--ink-primary);
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-card);
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timer-banner-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-banner-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 960px) {
+      .timer-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+      .timer-banner-tools {
+        padding-top: 0;
+        border-top: none;
+      }
+    }
+
+    /* Responsiv periodväljare & skott-layout */
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    @media (min-width: 680px) {
+      .period-grid {
+        width: auto;
+        display: flex;
+        flex-wrap: wrap;
+      }
+    }
+
+    .shot-controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .shot-controls-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .shot-map-score-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 460px) {
+      .shot-map-score-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
     }
 
     /* Modaler & Toast */
@@ -700,11 +850,15 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background-color: rgba(9, 17, 30, 0.65);
+      background-color: rgba(9, 17, 30, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: max(12px, env(safe-area-inset-top, 12px)) 12px max(12px, env(safe-area-inset-bottom, 12px));
+    }
+
+    .modal-backdrop > .card {
+      overscroll-behavior: contain;
     }
 
     .toast-banner {
@@ -743,8 +897,9 @@
 
     /* Mobiloptimering för smala skärmar (320px–420px) */
     .qr-box {
-      width: 176px;
-      height: 176px;
+      width: min(168px, 100%);
+      aspect-ratio: 1 / 1;
+      height: auto;
       background: #FFFFFF;
       border: 1.5px solid #CBD5E1;
       border-radius: 12px;
@@ -763,14 +918,63 @@
 
     .sharp-fields-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    @media (min-width: 460px) {
+    .sharp-fields-grid .sharp-note-col {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 520px) {
       .sharp-fields-grid {
-        grid-template-columns: 1fr 1.3fr;
+        grid-template-columns: 1fr 0.72fr 1.35fr;
       }
+      .sharp-fields-grid .sharp-note-col {
+        grid-column: auto;
+      }
+    }
+
+    .draw-stage-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .draw-canvas-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .draw-canvas-overlay.is-drawing {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .shot-map-stage {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--rink-ice);
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .coach-note-line {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.3;
     }
 
     .buddy-select-grid {
@@ -908,11 +1112,11 @@
     const EXTRA_BIRTH_YEARS = [2014, 2015, 2016, 2023, 2024];
 
     const DEMO_ROSTER = [
-      { name: 'Liam Lindström', birthYear: 2018, level: 3, experience: 3, icePhone: '070-112 34 56', present: true },
-      { name: 'Astrid Berg', birthYear: 2018, level: 3, experience: 2, icePhone: '070-223 45 67', present: true },
+      { name: 'Liam Lindström', birthYear: 2018, level: 3, experience: 3, icePhone: '070-112 34 56', isGoalie: true, coachNote: '', present: true },
+      { name: 'Astrid Berg', birthYear: 2018, level: 3, experience: 2, icePhone: '070-223 45 67', isGoalie: false, coachNote: 'Astma – inhalator i väskan', present: true },
       { name: 'Noah Holm', birthYear: 2019, level: 2, experience: 2, icePhone: '073-334 56 78', present: true },
       { name: 'Vera Sjöberg', birthYear: 2019, level: 2, experience: 2, icePhone: '076-445 67 89', present: true },
-      { name: 'Hugo Ek', birthYear: 2019, level: 3, experience: 2, icePhone: '', present: true },
+      { name: 'Hugo Ek', birthYear: 2019, level: 3, experience: 2, icePhone: '', isGoalie: true, coachNote: '', present: true },
       { name: 'Alma Nyberg', birthYear: 2020, level: 1, experience: 1, icePhone: '070-556 78 90', present: true },
       { name: 'Elias Forsberg', birthYear: 2020, level: 2, experience: 1, icePhone: '072-667 89 01', present: true },
       { name: 'Signe Wallin', birthYear: 2020, level: 1, experience: 1, icePhone: '070-778 90 12', present: true },
@@ -1133,10 +1337,16 @@
         periodShots: basePeriods,
         period,
         swappedSides: Boolean(rawShots?.swappedSides),
+        viewMode: rawShots?.viewMode === 'map' ? 'map' : 'buttons',
+        mapEventType: rawShots?.mapEventType === 'goal' ? 'goal' : 'shot',
+        shotPoints: Array.isArray(rawShots?.shotPoints)
+          ? rawShots.shotPoints.slice(-160).filter((pt) => pt && Number.isFinite(Number(pt.x)) && Number.isFinite(Number(pt.y)))
+          : [],
         history: rawHistory.map((h) => ({
           type: h.type === 'goal' ? 'goal' : 'shot',
           side: h.side === 'away' ? 'away' : 'home',
-          period: ['P1', 'P2', 'P3', 'ÖT'].includes(h.period) ? h.period : 'P1'
+          period: ['P1', 'P2', 'P3', 'ÖT'].includes(h.period) ? h.period : 'P1',
+          pointId: h.pointId || null
         }))
       };
     }
@@ -1153,6 +1363,9 @@
         sortMode: 'level',
         manualOverrides: {},
         buddyPairs: [],
+        avoidPairs: [],
+        attendanceHistory: [],
+        customDrills: [],
         stationRotationOffset: 0,
         searchQuery: '',
         attendanceFilter: 'all',
@@ -1174,6 +1387,11 @@
           durationSec: 15 * 60,
           remainingSec: 15 * 60,
           running: false
+        },
+        shiftTimer: {
+          intervalSec: 0,
+          remainingSec: 0,
+          endTime: null
         }
       };
 
@@ -1191,15 +1409,25 @@
           players: Array.isArray(parsed.players)
             ? parsed.players.map((p) => ({
                 ...p,
-                icePhone: typeof p.icePhone === 'string' ? p.icePhone : ''
+                icePhone: typeof p.icePhone === 'string' ? p.icePhone : '',
+                isGoalie: Boolean(p.isGoalie),
+                coachNote: typeof p.coachNote === 'string' ? p.coachNote : ''
               }))
             : [],
           colors: Array.isArray(parsed.colors) && parsed.colors.length > 0 ? parsed.colors : cloneData(DEFAULT_COLORS),
           sortMode: ['level', 'balanced', 'age'].includes(parsed.sortMode) ? parsed.sortMode : 'level',
           manualOverrides: parsed.manualOverrides && typeof parsed.manualOverrides === 'object' ? parsed.manualOverrides : {},
           buddyPairs: Array.isArray(parsed.buddyPairs)
-            ? parsed.buddyPairs.filter((pair) => Array.isArray(pair) && pair.length === 2 && pair[0] && pair[1] && pair[0] !== pair[1])
+            ? parsed.buddyPairs
+                .filter((pair) => Array.isArray(pair) && pair.length >= 2)
+                .map((pair) => Array.from(new Set(pair.filter(Boolean))))
+                .filter((pair) => pair.length >= 2)
             : [],
+          avoidPairs: Array.isArray(parsed.avoidPairs)
+            ? parsed.avoidPairs.filter((pair) => Array.isArray(pair) && pair.length === 2 && pair[0] && pair[1] && pair[0] !== pair[1])
+            : [],
+          attendanceHistory: Array.isArray(parsed.attendanceHistory) ? parsed.attendanceHistory.slice(0, 120) : [],
+          customDrills: Array.isArray(parsed.customDrills) ? parsed.customDrills : [],
           stationRotationOffset: Number.isFinite(Number(parsed.stationRotationOffset)) ? Math.max(0, Number(parsed.stationRotationOffset)) : 0,
           teamCode: urlCode || (typeof parsed.teamCode === 'string' && parsed.teamCode ? parsed.teamCode : base.teamCode),
           shots: normalizeShotsState(parsed.shots),
@@ -1230,6 +1458,11 @@
             durationSec: Number(parsed.timer?.durationSec) > 0 ? Number(parsed.timer.durationSec) : 15 * 60,
             remainingSec: Number(parsed.timer?.remainingSec) >= 0 ? Number(parsed.timer.remainingSec) : 15 * 60,
             running: false
+          },
+          shiftTimer: {
+            intervalSec: [0, 45, 60, 90].includes(Number(parsed.shiftTimer?.intervalSec)) ? Number(parsed.shiftTimer.intervalSec) : 0,
+            remainingSec: [0, 45, 60, 90].includes(Number(parsed.shiftTimer?.intervalSec)) ? Number(parsed.shiftTimer.intervalSec) : 0,
+            endTime: null
           }
         };
       } catch (err) {
@@ -1261,6 +1494,9 @@
           sortMode: state.sortMode,
           manualOverrides: state.manualOverrides,
           buddyPairs: state.buddyPairs,
+          avoidPairs: state.avoidPairs,
+          attendanceHistory: state.attendanceHistory,
+          customDrills: state.customDrills,
           stationRotationOffset: state.stationRotationOffset,
           teamCode: state.teamCode,
           shots: state.shots,
@@ -1271,6 +1507,11 @@
             durationSec: state.timer.durationSec,
             remainingSec: state.timer.remainingSec,
             running: false
+          },
+          shiftTimer: {
+            intervalSec: state.shiftTimer.intervalSec,
+            remainingSec: state.shiftTimer.intervalSec,
+            endTime: null
           }
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
@@ -1393,11 +1634,58 @@
       }
     }
 
+    function playShiftBeep() {
+      triggerHaptic([25, 40, 25]);
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const beep = (start, dur) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.18, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+        beep(now, 0.14);
+        beep(now + 0.20, 0.18);
+        setTimeout(() => ctx.close().catch(() => {}), 700);
+      } catch {
+        // Ignorera om ljud inte stöds
+      }
+    }
+
     function updateLiveTimerReadouts() {
       const formatted = formatClock(state.timer.remainingSec);
       document.querySelectorAll('.js-live-timer-readout').forEach((el) => {
         el.textContent = formatted;
       });
+      const shiftText = state.shiftTimer.intervalSec > 0
+        ? (state.timer.running ? `${state.shiftTimer.remainingSec}s` : `${state.shiftTimer.intervalSec}s`)
+        : 'Av';
+      document.querySelectorAll('.js-shift-timer-readout').forEach((el) => {
+        el.textContent = shiftText;
+      });
+    }
+
+    function cycleShiftTimer() {
+      triggerHaptic(10);
+      const options = [0, 45, 60, 90];
+      const idx = options.indexOf(Number(state.shiftTimer.intervalSec) || 0);
+      const nextSec = options[(idx + 1) % options.length];
+      state.shiftTimer.intervalSec = nextSec;
+      state.shiftTimer.remainingSec = nextSec;
+      state.shiftTimer.endTime = (state.timer.running && nextSec > 0) ? (Date.now() + nextSec * 1000) : null;
+      saveState();
+      renderApp();
+      showToast(nextSec > 0 ? `Bytestuta aktiv: tutar var ${nextSec}:e sekund under passet.` : 'Bytestuta avstängd.');
     }
 
     function handleTimerTick() {
@@ -1431,9 +1719,29 @@
           }
         };
         renderApp();
-      } else if (nextRemaining !== state.timer.remainingSec) {
-        state.timer.remainingSec = nextRemaining;
-        updateLiveTimerReadouts();
+      } else {
+        let changed = false;
+        if (nextRemaining !== state.timer.remainingSec) {
+          state.timer.remainingSec = nextRemaining;
+          changed = true;
+        }
+        if (state.shiftTimer.intervalSec > 0) {
+          if (!state.shiftTimer.endTime) {
+            state.shiftTimer.endTime = Date.now() + state.shiftTimer.intervalSec * 1000;
+          }
+          const shiftRem = Math.ceil((state.shiftTimer.endTime - Date.now()) / 1000);
+          if (shiftRem <= 0) {
+            state.shiftTimer.endTime = Date.now() + state.shiftTimer.intervalSec * 1000;
+            state.shiftTimer.remainingSec = state.shiftTimer.intervalSec;
+            playShiftBeep();
+            showToast(`BYT! (${state.shiftTimer.intervalSec}s)`);
+            changed = true;
+          } else if (shiftRem !== state.shiftTimer.remainingSec) {
+            state.shiftTimer.remainingSec = shiftRem;
+            changed = true;
+          }
+        }
+        if (changed) updateLiveTimerReadouts();
       }
     }
 
@@ -1460,12 +1768,20 @@
         }
         state.timer.running = false;
         state.timer.endTime = null;
+        if (state.shiftTimer.intervalSec > 0 && state.shiftTimer.endTime) {
+          state.shiftTimer.remainingSec = Math.max(1, Math.ceil((state.shiftTimer.endTime - Date.now()) / 1000));
+          state.shiftTimer.endTime = null;
+        }
       } else {
         if (state.timer.remainingSec <= 0) {
           state.timer.remainingSec = state.timer.durationSec;
         }
         state.timer.running = true;
         state.timer.endTime = Date.now() + state.timer.remainingSec * 1000;
+        if (state.shiftTimer.intervalSec > 0) {
+          const rem = state.shiftTimer.remainingSec > 0 ? state.shiftTimer.remainingSec : state.shiftTimer.intervalSec;
+          state.shiftTimer.endTime = Date.now() + rem * 1000;
+        }
       }
       saveState();
       syncStationTimerInterval();
@@ -1490,6 +1806,8 @@
       state.timer.running = false;
       state.timer.endTime = null;
       state.timer.remainingSec = state.timer.durationSec;
+      state.shiftTimer.remainingSec = state.shiftTimer.intervalSec;
+      state.shiftTimer.endTime = null;
       saveState();
       syncStationTimerInterval();
       renderApp();
@@ -1538,18 +1856,41 @@
         .sort((a, b) => a.name.localeCompare(b.name, 'sv'));
     }
 
+    function getBuddyCluster(playerId) {
+      const cluster = state.buddyPairs.find((gr) => Array.isArray(gr) && gr.includes(playerId));
+      if (!cluster) return [];
+      return cluster
+        .filter((id) => id !== playerId)
+        .map((id) => state.players.find((p) => p.id === id))
+        .filter(Boolean);
+    }
+
     function getBuddyPartner(playerId) {
-      const pair = state.buddyPairs.find((pr) => pr[0] === playerId || pr[1] === playerId);
-      if (!pair) return null;
-      const partnerId = pair[0] === playerId ? pair[1] : pair[0];
-      return state.players.find((p) => p.id === partnerId) || null;
+      const others = getBuddyCluster(playerId);
+      return others[0] || null;
     }
 
     function cleanInvalidBuddyPairs() {
       const validIds = new Set(state.players.map((p) => p.id));
-      state.buddyPairs = state.buddyPairs.filter(
+      state.buddyPairs = state.buddyPairs
+        .map((gr) => (Array.isArray(gr) ? Array.from(new Set(gr.filter((id) => validIds.has(id)))) : []))
+        .filter((gr) => gr.length >= 2);
+      state.avoidPairs = (state.avoidPairs || []).filter(
         (pr) => Array.isArray(pr) && pr.length === 2 && validIds.has(pr[0]) && validIds.has(pr[1]) && pr[0] !== pr[1]
       );
+    }
+
+    function countAvoidConflicts(bucketPlayers, unitMembers) {
+      if (!state.avoidPairs || state.avoidPairs.length === 0) return 0;
+      const bucketIds = new Set(bucketPlayers.map((p) => p.id));
+      let conflicts = 0;
+      unitMembers.forEach((m) => {
+        state.avoidPairs.forEach(([a, b]) => {
+          if (a === m.id && bucketIds.has(b)) conflicts++;
+          if (b === m.id && bucketIds.has(a)) conflicts++;
+        });
+      });
+      return conflicts;
     }
 
     function getStationZoneForGroupIndex(groupIdx) {
@@ -1566,7 +1907,7 @@
       return activeColors.filter((_, gIdx) => ((gIdx + (state.stationRotationOffset || 0)) % zones.length) === zoneIdx);
     }
 
-    /* Uppgraderad gruppindelning med Kompis-garanti ("Håll ihop par") + styrkebalans */
+    /* Uppgraderad gruppindelning: Målvaktsfördelning + Kompis-kluster (2–4) + Sära-på + styrkebalans */
     function computeGroups() {
       const activeColors = getActiveColors();
       const presentPlayers = getPresentPlayers();
@@ -1577,30 +1918,44 @@
       const presentMap = new Map(presentPlayers.map((p) => [p.id, p]));
       const assignedIds = new Set();
 
-      // 1. Bygg kluster (enskild spelare eller ett närvarande kompis-par)
       const units = [];
-      state.buddyPairs.forEach(([idA, idB]) => {
-        const pA = presentMap.get(idA);
-        const pB = presentMap.get(idB);
-        if (pA && pB && !assignedIds.has(idA) && !assignedIds.has(idB)) {
-          assignedIds.add(idA);
-          assignedIds.add(idB);
-          const manA = state.manualOverrides[idA];
-          const manB = state.manualOverrides[idB];
-          const manualColorId = (manA && activeIds.has(manA))
-            ? manA
-            : (manB && activeIds.has(manB) ? manB : null);
+      state.buddyPairs.forEach((clusterIds) => {
+        if (!Array.isArray(clusterIds) || clusterIds.length < 2) return;
+        const presentMembers = clusterIds
+          .filter((id) => presentMap.has(id) && !assignedIds.has(id))
+          .map((id) => presentMap.get(id));
+
+        if (presentMembers.length >= 2) {
+          presentMembers.forEach((m) => assignedIds.add(m.id));
+          let manualColorId = null;
+          for (const m of presentMembers) {
+            const man = state.manualOverrides[m.id];
+            if (man && activeIds.has(man)) {
+              manualColorId = man;
+              break;
+            }
+          }
+          const avgLevel = presentMembers.reduce((s, m) => s + (m.level || 1), 0) / presentMembers.length;
+          const avgExp = presentMembers.reduce((s, m) => s + (m.experience || 1), 0) / presentMembers.length;
+          const avgBirthYear = presentMembers.reduce((s, m) => s + (m.birthYear || 2019), 0) / presentMembers.length;
+          const hasGoalie = presentMembers.some((m) => m.isGoalie);
 
           units.push({
-            members: [
-              { ...pA, isBuddy: true, buddyName: pB.name, isManual: Boolean(manA && activeIds.has(manA)) },
-              { ...pB, isBuddy: true, buddyName: pA.name, isManual: Boolean(manB && activeIds.has(manB)) }
-            ],
+            members: presentMembers.map((m) => {
+              const others = presentMembers.filter((o) => o.id !== m.id).map((o) => o.name.split(' ')[0]);
+              return {
+                ...m,
+                isBuddy: true,
+                buddyName: others.join(', '),
+                isManual: Boolean(state.manualOverrides[m.id] && activeIds.has(state.manualOverrides[m.id]))
+              };
+            }),
             manualColorId,
-            avgLevel: (pA.level + pB.level) / 2,
-            avgExp: ((pA.experience || 1) + (pB.experience || 1)) / 2,
-            avgBirthYear: (pA.birthYear + pB.birthYear) / 2,
-            sortName: pA.name
+            hasGoalie,
+            avgLevel,
+            avgExp,
+            avgBirthYear,
+            sortName: presentMembers[0].name
           });
         }
       });
@@ -1608,17 +1963,18 @@
       presentPlayers.forEach((p) => {
         if (assignedIds.has(p.id)) return;
         assignedIds.add(p.id);
-        const partner = getBuddyPartner(p.id);
+        const others = getBuddyCluster(p.id);
         const man = state.manualOverrides[p.id];
         const manualColorId = man && activeIds.has(man) ? man : null;
         units.push({
           members: [{
             ...p,
-            isBuddy: Boolean(partner),
-            buddyName: partner ? partner.name : '',
+            isBuddy: others.length > 0,
+            buddyName: others.map((o) => o.name.split(' ')[0]).join(', '),
             isManual: Boolean(manualColorId)
           }],
           manualColorId,
+          hasGoalie: Boolean(p.isGoalie),
           avgLevel: p.level,
           avgExp: p.experience || 1,
           avgBirthYear: p.birthYear,
@@ -1626,7 +1982,6 @@
         });
       });
 
-      // 2. Placera enheter med manuellt vald tröjfärg först
       const autoUnits = [];
       units.forEach((u) => {
         if (u.manualColorId) {
@@ -1645,9 +2000,28 @@
       const extraCount = totalPresent % numGroups;
       const targetSizes = buckets.map((_, i) => baseTarget + (i < extraCount ? 1 : 0));
 
-      // 3. Fördela automatiska enheter utifrån valt sorteringsläge (och håll ihop kompis-par)
+      // Placera målvakter först (round-robin till lag med minst antal målvakter & minst konflikter)
+      const goalieUnits = autoUnits.filter((u) => u.hasGoalie);
+      const skaterUnits = autoUnits.filter((u) => !u.hasGoalie);
+
+      goalieUnits.forEach((unit) => {
+        let bestIdx = 0;
+        let bestScore = Infinity;
+        for (let i = 0; i < numGroups; i++) {
+          const b = buckets[i];
+          const gCount = b.players.filter((p) => p.isGoalie).length;
+          const conflicts = countAvoidConflicts(b.players, unit.members);
+          const score = conflicts * 1000 + gCount * 100 + b.players.length;
+          if (score < bestScore) {
+            bestScore = score;
+            bestIdx = i;
+          }
+        }
+        unit.members.forEach((m) => buckets[bestIdx].players.push(m));
+      });
+
       if (state.sortMode === 'level' || state.sortMode === 'age') {
-        const sortedUnits = [...autoUnits].sort((a, b) => {
+        const sortedUnits = [...skaterUnits].sort((a, b) => {
           if (state.sortMode === 'level') {
             if (b.avgLevel !== a.avgLevel) return b.avgLevel - a.avgLevel;
             if (b.avgExp !== a.avgExp) return b.avgExp - a.avgExp;
@@ -1659,21 +2033,35 @@
           return a.sortName.localeCompare(b.sortName, 'sv');
         });
 
-        let bucketIdx = 0;
+        let prefIdx = 0;
         sortedUnits.forEach((unit) => {
-          // Om nuvarande hink redan nått sin kvot (eller ett par spränger kvoten grovt), kliv vidare
           while (
-            bucketIdx < numGroups - 1 &&
-            buckets[bucketIdx].players.length > 0 &&
-            buckets[bucketIdx].players.length + unit.members.length > targetSizes[bucketIdx]
+            prefIdx < numGroups - 1 &&
+            buckets[prefIdx].players.length > 0 &&
+            buckets[prefIdx].players.length + unit.members.length > targetSizes[prefIdx]
           ) {
-            bucketIdx++;
+            prefIdx++;
           }
-          unit.members.forEach((m) => buckets[bucketIdx].players.push(m));
+          let chosenIdx = prefIdx;
+          if (countAvoidConflicts(buckets[prefIdx].players, unit.members) > 0) {
+            let bestAlt = prefIdx;
+            let bestAltScore = Infinity;
+            for (let i = 0; i < numGroups; i++) {
+              const conf = countAvoidConflicts(buckets[i].players, unit.members);
+              const over = Math.max(0, buckets[i].players.length + unit.members.length - targetSizes[i]);
+              const dist = Math.abs(i - prefIdx);
+              const sc = conf * 1000 + over * 20 + dist;
+              if (sc < bestAltScore) {
+                bestAltScore = sc;
+                bestAlt = i;
+              }
+            }
+            chosenIdx = bestAlt;
+          }
+          unit.members.forEach((m) => buckets[chosenIdx].players.push(m));
         });
       } else {
-        // Jämna lag: Placera par först (större block), sedan enskilda, i den grupp som har minst barn & lägst styrkesumma
-        const sortedUnits = [...autoUnits].sort((a, b) => {
+        const sortedUnits = [...skaterUnits].sort((a, b) => {
           if (b.members.length !== a.members.length) return b.members.length - a.members.length;
           const scoreA = a.avgLevel * 10 + a.avgExp * 4 + (2026 - a.avgBirthYear);
           const scoreB = b.avgLevel * 10 + b.avgExp * 4 + (2026 - b.avgBirthYear);
@@ -1683,32 +2071,19 @@
 
         sortedUnits.forEach((unit) => {
           let bestIdx = 0;
-          let bestBucket = buckets[0];
-          for (let i = 1; i < buckets.length; i++) {
+          let bestRank = Infinity;
+          for (let i = 0; i < buckets.length; i++) {
             const cand = buckets[i];
-            const candFits = cand.players.length + unit.members.length <= targetSizes[i];
-            const bestFits = bestBucket.players.length + unit.members.length <= targetSizes[bestIdx];
-            if (candFits && !bestFits) {
-              bestBucket = cand;
+            const conflicts = countAvoidConflicts(cand.players, unit.members);
+            const overflows = cand.players.length + unit.members.length > targetSizes[i] ? 1 : 0;
+            const strength = cand.players.reduce((sum, p) => sum + p.level * 3 + (p.experience || 1), 0);
+            const rank = conflicts * 100000 + overflows * 10000 + cand.players.length * 200 + strength;
+            if (rank < bestRank) {
+              bestRank = rank;
               bestIdx = i;
-              continue;
-            }
-            if (!candFits && bestFits) {
-              continue;
-            }
-            if (cand.players.length < bestBucket.players.length) {
-              bestBucket = cand;
-              bestIdx = i;
-            } else if (cand.players.length === bestBucket.players.length) {
-              const candStrength = cand.players.reduce((sum, p) => sum + p.level * 3 + (p.experience || 1), 0);
-              const bestStrength = bestBucket.players.reduce((sum, p) => sum + p.level * 3 + (p.experience || 1), 0);
-              if (candStrength < bestStrength) {
-                bestBucket = cand;
-                bestIdx = i;
-              }
             }
           }
-          unit.members.forEach((m) => bestBucket.players.push(m));
+          unit.members.forEach((m) => buckets[bestIdx].players.push(m));
         });
       }
 
@@ -1896,6 +2271,9 @@
         sortMode: state.sortMode,
         manualOverrides: cloneData(state.manualOverrides),
         buddyPairs: cloneData(state.buddyPairs),
+        avoidPairs: cloneData(state.avoidPairs),
+        attendanceHistory: cloneData(state.attendanceHistory),
+        customDrills: cloneData(state.customDrills),
         stationRotationOffset: state.stationRotationOffset,
         shots: cloneData(state.shots),
         practice: cloneData(state.practice),
@@ -1926,12 +2304,17 @@
           }
           state.players = parsed.players.map((p) => ({
             ...p,
-            icePhone: typeof p.icePhone === 'string' ? p.icePhone : ''
+            icePhone: typeof p.icePhone === 'string' ? p.icePhone : '',
+            isGoalie: Boolean(p.isGoalie),
+            coachNote: typeof p.coachNote === 'string' ? p.coachNote : ''
           }));
           if (Array.isArray(parsed.colors) && parsed.colors.length > 0) state.colors = parsed.colors;
           if (['level', 'balanced', 'age'].includes(parsed.sortMode)) state.sortMode = parsed.sortMode;
           if (parsed.manualOverrides && typeof parsed.manualOverrides === 'object') state.manualOverrides = parsed.manualOverrides;
           if (Array.isArray(parsed.buddyPairs)) state.buddyPairs = parsed.buddyPairs;
+          if (Array.isArray(parsed.avoidPairs)) state.avoidPairs = parsed.avoidPairs;
+          if (Array.isArray(parsed.attendanceHistory)) state.attendanceHistory = parsed.attendanceHistory;
+          if (Array.isArray(parsed.customDrills)) state.customDrills = parsed.customDrills;
           if (parsed.shots && typeof parsed.shots === 'object') {
             state.shots = normalizeShotsState(parsed.shots);
           }
@@ -2104,6 +2487,52 @@
       showToast(`MÅL + skott registrerat för ${teamLabel} (${pKey})!`);
     }
 
+    function handleAddShotMapPoint(side, x, y) {
+      const pKey = ['P1', 'P2', 'P3', 'ÖT'].includes(state.shots.period) ? state.shots.period : 'P1';
+      if (!state.shots.periodShots) state.shots.periodShots = createEmptyPeriodMap();
+      if (!Array.isArray(state.shots.shotPoints)) state.shots.shotPoints = [];
+
+      const isGoal = state.shots.mapEventType === 'goal';
+      const pointId = 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+
+      if (isGoal) {
+        triggerHaptic([20, 40, 30]);
+        if (side === 'home') {
+          state.shots.homeGoals += 1;
+          state.shots.homeCount += 1;
+          state.shots.periodShots[pKey].home += 1;
+        } else {
+          state.shots.awayGoals += 1;
+          state.shots.awayCount += 1;
+          state.shots.periodShots[pKey].away += 1;
+        }
+      } else {
+        triggerHaptic(14);
+        if (side === 'home') {
+          state.shots.homeCount += 1;
+          state.shots.periodShots[pKey].home += 1;
+        } else {
+          state.shots.awayCount += 1;
+          state.shots.periodShots[pKey].away += 1;
+        }
+      }
+
+      state.shots.shotPoints.push({ id: pointId, side, type: isGoal ? 'goal' : 'shot', period: pKey, x: Math.round(x), y: Math.round(y) });
+      if (state.shots.shotPoints.length > 160) state.shots.shotPoints = state.shots.shotPoints.slice(-160);
+
+      state.shots.history.push({ type: isGoal ? 'goal' : 'shot', side, period: pKey, pointId });
+      if (state.shots.history.length > 80) state.shots.history = state.shots.history.slice(-80);
+
+      saveState();
+      renderApp();
+      if (isGoal) {
+        const teamLabel = side === 'home'
+          ? ((state.shots.homeName || '').trim() || 'Hemmalag')
+          : ((state.shots.awayName || '').trim() || 'Bortalag');
+        showToast(`MÅL registrerat på skottkartan för ${teamLabel}!`);
+      }
+    }
+
     function handleUndoShotOrGoal() {
       const last = state.shots.history.pop();
       if (!last) {
@@ -2111,6 +2540,9 @@
         return;
       }
       triggerHaptic(12);
+      if (last.pointId && Array.isArray(state.shots.shotPoints)) {
+        state.shots.shotPoints = state.shots.shotPoints.filter((pt) => pt.id !== last.pointId);
+      }
       const pKey = ['P1', 'P2', 'P3', 'ÖT'].includes(last.period) ? last.period : 'P1';
 
       if (last.type === 'goal') {
@@ -2160,6 +2592,7 @@
           state.shots.awayGoals = 0;
           state.shots.periodShots = createEmptyPeriodMap();
           state.shots.period = 'P1';
+          state.shots.shotPoints = [];
           state.shots.history = [];
           confirmDialog = null;
           saveState();
@@ -2291,8 +2724,24 @@
     /* ==========================================================================
        LOGIK: PASSPLAN, ÖVNINGAR & TRÖJPAKET
        ========================================================================== */
+    function getAllDrills() {
+      return [...DRILL_LIBRARY, ...(Array.isArray(state.customDrills) ? state.customDrills : [])];
+    }
+
     function getDrillById(drillId) {
-      return DRILL_LIBRARY.find((d) => d.id === drillId) || DRILL_LIBRARY[0];
+      const all = getAllDrills();
+      return all.find((d) => d.id === drillId) || all[0];
+    }
+
+    function getCategoryColors(category) {
+      const map = {
+        Lek: { bg: 'var(--accent-ice-soft)', text: 'var(--accent-ice-dark)' },
+        Skridsko: { bg: 'var(--accent-emerald-soft)', text: 'var(--accent-emerald-dark)' },
+        Puck: { bg: 'var(--accent-amber-soft)', text: 'var(--accent-amber-dark)' },
+        Spel: { bg: 'var(--accent-teal-soft)', text: 'var(--accent-teal-dark)' },
+        Disco: { bg: 'var(--accent-purple-soft)', text: 'var(--accent-purple-dark)' }
+      };
+      return map[category] || map.Lek;
     }
 
     function recalculatePracticeMinutes() {
@@ -2313,7 +2762,7 @@
 
     function randomizeFullPractice() {
       triggerHaptic([15, 30, 15]);
-      const shuffled = [...DRILL_LIBRARY].sort(() => Math.random() - 0.5);
+      const shuffled = [...getAllDrills()].sort(() => Math.random() - 0.5);
       const count = state.practice.zones.length || 4;
       const baseMin = Math.floor(60 / count);
       const remMin = 60 % count;
@@ -2341,10 +2790,11 @@
       triggerHaptic(12);
       const zone = state.practice.zones.find((z) => z.id === zoneId);
       if (!zone) return;
+      const allDrills = getAllDrills();
       const filteredByCat = state.drillCategoryFilter === 'Alla'
-        ? DRILL_LIBRARY
-        : DRILL_LIBRARY.filter((d) => d.category === state.drillCategoryFilter);
-      const basePool = filteredByCat.length > 0 ? filteredByCat : DRILL_LIBRARY;
+        ? allDrills
+        : allDrills.filter((d) => d.category === state.drillCategoryFilter);
+      const basePool = filteredByCat.length > 0 ? filteredByCat : allDrills;
       const candidates = basePool.filter((d) => d.id !== zone.drillId);
       const pool = candidates.length > 0 ? candidates : basePool;
       const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -2427,8 +2877,220 @@
        ========================================================================== */
     let playerModal = null;
     let buddyModalOpen = false;
-    let buddyPickA = '';
-    let buddyPickB = '';
+    let buddyModalTab = 'buddy';
+    let buddyPickIds = ['', '', '', ''];
+    let avoidPickA = '';
+    let avoidPickB = '';
+    let bulkImportModalOpen = false;
+    let bulkImportText = '';
+    let historyModalOpen = false;
+    let customDrillModalOpen = false;
+    let customDrillDraft = { title: '', category: 'Skridsko', ages: '7–12 år', summary: '', coachTip: '' };
+
+    // Ritbräda i Sarg-läget (skaloberoende 0..1-koordinater)
+    let rinkDrawActive = false;
+    let rinkDrawColor = '#EF4444';
+    let rinkDrawStrokes = [];
+    let currentDrawStroke = null;
+
+    function parseBulkImportText(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const results = [];
+      lines.forEach((line) => {
+        if (/^(namn|spelare|förnamn|deltagare)[\s,;\t]/i.test(line) || /^(namn|spelare)$/i.test(line)) return;
+        const parts = line.split(/[\t;,]+/).map((p) => p.trim()).filter(Boolean);
+        let name = '';
+        let birthYear = 2019;
+        let icePhone = '';
+        let isGoalie = false;
+
+        if (parts.length === 1) {
+          let working = parts[0];
+          if (/\b(mv|målvakt)\b/i.test(working)) {
+            isGoalie = true;
+            working = working.replace(/\b(mv|målvakt)\b/gi, '').trim();
+          }
+          const phoneMatch = working.match(/(\+46[\d\s-]{7,}|07[\d\s-]{7,})/);
+          if (phoneMatch) {
+            icePhone = phoneMatch[0].trim();
+            working = working.replace(phoneMatch[0], '').trim();
+          }
+          const yrMatch = working.match(/\b(20[12]\d)\b/);
+          if (yrMatch) {
+            birthYear = Number(yrMatch[1]);
+            working = working.replace(yrMatch[0], '').trim();
+          }
+          name = working.replace(/^[-•*\d.)\s]+/, '').trim();
+        } else {
+          parts.forEach((token) => {
+            if (/^(mv|målvakt)$/i.test(token)) {
+              isGoalie = true;
+            } else if (/^20[12]\d$/.test(token)) {
+              birthYear = Number(token);
+            } else if (/^(\+46|0\d)[\d\s-]{6,}$/.test(token)) {
+              icePhone = token;
+            } else if (!name) {
+              name = token.replace(/^[-•*\d.)\s]+/, '').trim();
+            } else if (/^[a-zåäöA-ZÅÄÖ\s-]+$/.test(token) && !name.includes(' ')) {
+              name = `${name} ${token}`;
+            }
+          });
+        }
+
+        if (name && name.length >= 2) {
+          results.push({ name, birthYear, level: 2, experience: 1, icePhone, isGoalie, coachNote: '', present: true });
+        }
+      });
+      return results;
+    }
+
+    function handleRunBulkImport() {
+      const parsed = parseBulkImportText(bulkImportText);
+      if (parsed.length === 0) {
+        showToast('Hittade inga giltiga namn att importera.');
+        return;
+      }
+      const now = Date.now();
+      const created = parsed.map((item, idx) => ({
+        id: `p_${now}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+        ...item
+      }));
+      state.players = [...created, ...state.players];
+      bulkImportText = '';
+      bulkImportModalOpen = false;
+      triggerHaptic([15, 30, 20]);
+      saveState();
+      renderApp();
+      showToast(`Importerade ${created.length} barn till truppen!`);
+    }
+
+    function handleLogTodayAttendance() {
+      const present = getPresentPlayers();
+      if (present.length === 0) {
+        showToast('Markera minst ett barn på plats innan du loggar passet.');
+        return;
+      }
+      const entry = {
+        id: 'att_' + Date.now(),
+        date: getTodayIso(),
+        label: (state.practice?.name || 'Träningspass').trim(),
+        presentIds: present.map((p) => p.id),
+        presentNames: present.map((p) => p.name),
+        totalCount: state.players.length
+      };
+      state.attendanceHistory = [entry, ...(state.attendanceHistory || [])].slice(0, 120);
+      triggerHaptic([15, 30]);
+      saveState();
+      renderModals();
+      showToast(`Loggade dagens pass (${present.length} barn)!`);
+    }
+
+    function exportAttendanceHistoryCsv() {
+      const sessions = [...(state.attendanceHistory || [])].reverse();
+      if (sessions.length === 0) {
+        showToast('Logga minst ett pass först för att exportera CSV.');
+        return;
+      }
+      const sortedPlayers = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'sv'));
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Namn', 'Födelseår', 'Antal pass', ...sessions.map((s) => `${s.date} (${s.label.slice(0, 18)})`)];
+      const rows = [header.map(escCsv).join(';')];
+
+      sortedPlayers.forEach((p) => {
+        let count = 0;
+        const marks = sessions.map((s) => {
+          const hit = (s.presentIds || []).includes(p.id) || (s.presentNames || []).includes(p.name);
+          if (hit) count++;
+          return hit ? '1' : '0';
+        });
+        rows.push([p.name, p.birthYear, count, ...marks].map(escCsv).join(';'));
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `isbus-lok-narvaro-${getTodayIso()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('LOK-stöd / Närvarofil (.csv) nedladdad!');
+    }
+
+    function drawRinkStrokesOnCanvas() {
+      const canvas = document.getElementById('rink-draw-canvas');
+      if (!(canvas instanceof HTMLCanvasElement)) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const allStrokes = currentDrawStroke ? [...rinkDrawStrokes, currentDrawStroke] : rinkDrawStrokes;
+      allStrokes.forEach((st) => {
+        if (!st.points || st.points.length < 2) return;
+        ctx.strokeStyle = st.color || '#EF4444';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(st.points[0].x * rect.width, st.points[0].y * rect.height);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(st.points[i].x * rect.width, st.points[i].y * rect.height);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function bindRinkCanvasPointerEvents() {
+      const canvas = document.getElementById('rink-draw-canvas');
+      if (!(canvas instanceof HTMLCanvasElement)) return;
+      drawRinkStrokesOnCanvas();
+
+      const getNormPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      };
+
+      canvas.onpointerdown = (e) => {
+        if (!rinkDrawActive) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getNormPos(e);
+        currentDrawStroke = { color: rinkDrawColor, points: [pt, pt] };
+        drawRinkStrokesOnCanvas();
+      };
+
+      canvas.onpointermove = (e) => {
+        if (!currentDrawStroke) return;
+        e.preventDefault();
+        currentDrawStroke.points.push(getNormPos(e));
+        drawRinkStrokesOnCanvas();
+      };
+
+      const finishStroke = () => {
+        if (!currentDrawStroke) return;
+        if (currentDrawStroke.points.length >= 2) {
+          rinkDrawStrokes.push(currentDrawStroke);
+        }
+        currentDrawStroke = null;
+        drawRinkStrokesOnCanvas();
+      };
+
+      canvas.onpointerup = finishStroke;
+      canvas.onpointercancel = finishStroke;
+    }
     let showExtraYears = false;
     let newColorName = '';
     let selectedSwatchIdx = 6; // Vinröd som förslag på ny färg
@@ -2563,6 +3225,8 @@
         level: item.level,
         experience: item.experience,
         icePhone: item.icePhone,
+        isGoalie: Boolean(item.isGoalie),
+        coachNote: item.coachNote || '',
         present: item.present
       }));
       state.players = created;
@@ -2573,9 +3237,9 @@
         const d22 = new Date(); d22.setDate(d22.getDate() - 22);
         const d40 = new Date(); d40.setDate(d40.getDate() - 40);
         const fmt = (dt) => dt.toISOString().slice(0, 10);
-        state.sharpening.records[created[0].id] = { hollow: '13 mm (1/2")', lastSharpenedIso: fmt(d5), lastSharpened: fmt(d5), note: 'Fina kanter' };
-        state.sharpening.records[created[1].id] = { hollow: '13 mm (1/2")', lastSharpenedIso: fmt(d22), lastSharpened: fmt(d22), note: '' };
-        state.sharpening.records[created[2].id] = { hollow: '14 mm', lastSharpenedIso: fmt(d40), lastSharpened: fmt(d40), note: 'Slö vänsterskena' };
+        state.sharpening.records[created[0].id] = { hollow: '13 mm (1/2")', skateSize: '36 / 3Y', sharpenCount: 4, lastSharpenedIso: fmt(d5), lastSharpened: fmt(d5), note: 'Fina kanter' };
+        state.sharpening.records[created[1].id] = { hollow: '13 mm (1/2")', skateSize: '34 / 1.5Y', sharpenCount: 2, lastSharpenedIso: fmt(d22), lastSharpened: fmt(d22), note: '' };
+        state.sharpening.records[created[2].id] = { hollow: '14 mm', skateSize: '32 / 13Y', sharpenCount: 3, lastSharpenedIso: fmt(d40), lastSharpened: fmt(d40), note: 'Slö vänsterskena' };
       }
       saveState();
       renderApp();
@@ -2639,7 +3303,7 @@
       showExtraYears = false;
       playerModal = {
         mode: 'add',
-        data: { name: '', birthYear: 2019, level: 1, experience: 1, icePhone: '' }
+        data: { name: '', birthYear: 2019, level: 1, experience: 1, icePhone: '', isGoalie: false, coachNote: '' }
       };
       renderModals();
     }
@@ -2656,7 +3320,9 @@
           birthYear: player.birthYear,
           level: player.level || 1,
           experience: player.experience || 1,
-          icePhone: player.icePhone || ''
+          icePhone: player.icePhone || '',
+          isGoalie: Boolean(player.isGoalie),
+          coachNote: player.coachNote || ''
         }
       };
       renderModals();
@@ -2755,11 +3421,10 @@
     function handleAssignManualColor(playerId, colorId) {
       triggerHaptic(12);
       state.manualOverrides[playerId] = colorId;
-      // Om spelaren har ett kompis-lås flyttar vi med kompisen så kompisgarantin håller!
-      const partner = getBuddyPartner(playerId);
-      if (partner && partner.present) {
-        state.manualOverrides[partner.id] = colorId;
-      }
+      const clusterOthers = getBuddyCluster(playerId).filter((p) => p.present);
+      clusterOthers.forEach((other) => {
+        state.manualOverrides[other.id] = colorId;
+      });
       state.swappingPlayerId = null;
       const child = state.players.find((p) => p.id === playerId);
       const targetColor = state.colors.find((c) => c.id === colorId);
@@ -2767,8 +3432,8 @@
       renderApp();
       if (child && targetColor) {
         showToast(
-          partner && partner.present
-            ? `${child.name} & ${partner.name} fick ${targetColor.name.toLowerCase()} tröja.`
+          clusterOthers.length > 0
+            ? `${child.name} + kompisar fick ${targetColor.name.toLowerCase()} tröja.`
             : `${child.name} fick ${targetColor.name.toLowerCase()} tröja.`
         );
       }
@@ -2783,25 +3448,21 @@
     }
 
     function handleAddBuddyPair() {
-      if (!buddyPickA || !buddyPickB || buddyPickA === buddyPickB) {
-        showToast('Välj två olika barn att låsa ihop.');
+      const picked = Array.from(new Set(buddyPickIds.filter(Boolean)));
+      if (picked.length < 2) {
+        showToast('Välj minst två olika barn att låsa ihop.');
         return;
       }
-      // Ta först bort ev. tidigare par som innehåller något av de två barnen
       state.buddyPairs = state.buddyPairs.filter(
-        (pr) => !pr.includes(buddyPickA) && !pr.includes(buddyPickB)
+        (gr) => !gr.some((id) => picked.includes(id))
       );
-      state.buddyPairs.push([buddyPickA, buddyPickB]);
-      const pA = state.players.find((p) => p.id === buddyPickA);
-      const pB = state.players.find((p) => p.id === buddyPickB);
-      buddyPickA = '';
-      buddyPickB = '';
+      state.buddyPairs.push(picked);
+      const names = picked.map((id) => state.players.find((p) => p.id === id)?.name?.split(' ')[0]).filter(Boolean);
+      buddyPickIds = ['', '', '', ''];
       triggerHaptic(15);
       saveState();
       renderApp();
-      if (pA && pB) {
-        showToast(`Kompis-lås sparat: ${pA.name} + ${pB.name}!`);
-      }
+      showToast(`Kompis-lås sparat: ${names.join(' + ')}!`);
     }
 
     function handleRemoveBuddyPair(idx) {
@@ -2810,6 +3471,35 @@
       saveState();
       renderApp();
       showToast('Kompis-lås borttaget.');
+    }
+
+    function handleAddAvoidPair() {
+      if (!avoidPickA || !avoidPickB || avoidPickA === avoidPickB) {
+        showToast('Välj två olika barn att sära på.');
+        return;
+      }
+      const exists = (state.avoidPairs || []).some(
+        ([a, b]) => (a === avoidPickA && b === avoidPickB) || (a === avoidPickB && b === avoidPickA)
+      );
+      if (!exists) {
+        state.avoidPairs = [...(state.avoidPairs || []), [avoidPickA, avoidPickB]];
+      }
+      const pA = state.players.find((p) => p.id === avoidPickA);
+      const pB = state.players.find((p) => p.id === avoidPickB);
+      avoidPickA = '';
+      avoidPickB = '';
+      triggerHaptic(15);
+      saveState();
+      renderApp();
+      if (pA && pB) showToast(`Sära-på sparat: ${pA.name} / ${pB.name}.`);
+    }
+
+    function handleRemoveAvoidPair(idx) {
+      state.avoidPairs.splice(idx, 1);
+      triggerHaptic(10);
+      saveState();
+      renderApp();
+      showToast('Sära-på-regeln togs bort.');
     }
 
     function handleCopyForParents() {
@@ -3002,7 +3692,7 @@
                     </span>
                   </div>
                   <p style="margin:2px 0 0;font-size:11.5px;color:#94A3B8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    ${state.teamCode ? `Lagkod: ${escapeHtml(state.teamCode)}` : 'Nordic Arena UI • Sparas lokalt'}
+                    ${state.teamCode ? `Lagkod: ${escapeHtml(state.teamCode)}` : 'Sparas lokalt på enheten'}
                   </p>
                 </div>
               </div>
@@ -3232,10 +3922,18 @@
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
                       <span class="badge t-nums" style="background:var(--bg-elevated);color:var(--ink-secondary);">${player.birthYear}</span>
+                      ${player.isGoalie ? `<span class="badge" style="background:var(--accent-purple-soft);color:var(--accent-purple-dark);font-weight:800;">MV</span>` : ''}
                       <span class="badge" style="background:${lvl.pillBg};color:${lvl.pillText};">${lvl.short}</span>
                       <span class="badge" style="background:var(--bg-subtle);color:var(--ink-muted);border:1px solid var(--border-subtle);">${exp.short}</span>
-                      ${buddy ? `<span class="badge" style="background:var(--accent-amber-soft);color:var(--accent-amber-dark);" title="Kompis-lås med ${escapeHtml(buddy.name)}">Par</span>` : ''}
+                      ${buddy ? `<span class="badge" style="background:var(--accent-amber-soft);color:var(--accent-amber-dark);" title="Kompis-lås med ${escapeHtml(buddy.name)}">Kompis</span>` : ''}
                     </div>
+                    ${player.coachNote
+                      ? `<div class="coach-note-line" title="Ledarnotis (dold i föräldravy)">
+                          <i data-lucide="alert-circle" style="width:13px;height:13px;color:var(--accent-amber-dark);flex-shrink:0;"></i>
+                          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(player.coachNote)}</span>
+                        </div>`
+                      : ''
+                    }
                   </div>
                 </div>
 
@@ -3307,10 +4005,18 @@
                   Tryck på ett barns rad för att bocka i eller ur. ICE-ikonen ringer vårdnadshavare direkt.
                 </p>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
                 <button type="button" id="step1-add-player-btn" class="btn btn-emerald">
-                  <i data-lucide="user-plus" style="width:18px;height:18px;"></i>
-                  <span>Lägg till barn</span>
+                  <i data-lucide="user-plus" style="width:17px;height:17px;"></i>
+                  <span>Lägg till</span>
+                </button>
+                <button type="button" id="step1-bulk-import-btn" class="btn btn-soft" title="Klistra in lista från Svenskalag, Laget.se eller Excel">
+                  <i data-lucide="upload" style="width:16px;height:16px;"></i>
+                  <span>Massimport</span>
+                </button>
+                <button type="button" id="step1-history-btn" class="btn btn-soft" title="Logga dagens pass och exportera LOK-stöd (CSV)">
+                  <i data-lucide="clipboard-check" style="width:16px;height:16px;"></i>
+                  <span class="t-nums">Pass / LOK (${(state.attendanceHistory || []).length})</span>
                 </button>
               </div>
             </div>
@@ -3376,52 +4082,70 @@
        ========================================================================== */
     function renderStationTimerBox() {
       const mins = Math.max(1, Math.round(state.timer.durationSec / 60));
+      const shiftLabel = state.shiftTimer.intervalSec > 0
+        ? (state.timer.running ? `${state.shiftTimer.remainingSec}s` : `${state.shiftTimer.intervalSec}s`)
+        : 'Av';
       return `
         <div class="timer-banner">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:42px;height:42px;border-radius:10px;background:var(--accent-ice-soft);color:var(--accent-ice-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-              <i data-lucide="timer" style="width:21px;height:21px;"></i>
+          <div class="timer-banner-top">
+            <div style="display:flex;align-items:center;gap:11px;">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-ice-soft);color:var(--accent-ice-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i data-lucide="timer" style="width:20px;height:20px;"></i>
+              </div>
+              <div>
+                <div class="section-kicker">Stationstimer</div>
+                <div class="t-nums js-live-timer-readout" style="font-size:25px;font-weight:800;line-height:1.05;color:var(--ink-primary);">
+                  ${formatClock(state.timer.remainingSec)}
+                </div>
+              </div>
             </div>
-            <div>
-              <div style="font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">
-                Stationstimer &amp; Rotation
-              </div>
-              <div class="t-nums js-live-timer-readout" style="font-size:24px;font-weight:800;line-height:1.1;color:var(--ink-primary);">
-                ${formatClock(state.timer.remainingSec)}
-              </div>
+
+            <div style="display:flex;align-items:center;gap:7px;">
+              <button type="button" id="station-timer-toggle-btn" class="btn btn-emerald" style="padding:8px 15px;min-height:40px;font-size:13px;">
+                <i data-lucide="${state.timer.running ? 'pause' : 'play'}" style="width:15px;height:15px;"></i>
+                <span>${state.timer.running ? 'Pausa' : 'Starta'}</span>
+              </button>
+              <button type="button" id="station-rotate-btn" class="btn btn-amber" style="padding:8px 12px;min-height:40px;font-size:13px;" title="Rotera tröjfärgerna till nästa station på isen">
+                <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
+                <span>Rotera</span>
+              </button>
             </div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            ${[5, 10, 15].map((m) => `
+          <div class="timer-banner-tools">
+            <div class="segmented-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;gap:3px;">
+              ${[5, 10, 15].map((m) => `
+                <button
+                  type="button"
+                  data-timer-mins="${m}"
+                  class="segmented-btn t-nums ${mins === m ? 'is-active' : ''}"
+                  style="min-height:32px;padding:4px 10px;font-size:12px;"
+                >
+                  ${m}m
+                </button>
+              `).join('')}
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <button
                 type="button"
-                data-timer-mins="${m}"
-                class="btn t-nums ${mins === m ? 'btn-ice' : 'btn-soft'}"
-                style="padding:7px 11px;min-height:38px;font-size:12.5px;"
+                id="station-shift-cycle-btn"
+                class="btn t-nums ${state.shiftTimer.intervalSec > 0 ? 'btn-ice' : 'btn-soft'}"
+                style="padding:6px 10px;min-height:36px;font-size:12px;"
+                title="Loopande bytestuta vid smålagsspel (Av / 45s / 60s / 90s)"
               >
-                ${m}m
+                <span>Bytestuta: <strong class="js-shift-timer-readout">${shiftLabel}</strong></span>
               </button>
-            `).join('')}
 
-            <button type="button" id="station-timer-toggle-btn" class="btn btn-emerald" style="padding:8px 14px;min-height:38px;font-size:12.5px;">
-              <i data-lucide="${state.timer.running ? 'pause' : 'play'}" style="width:15px;height:15px;"></i>
-              <span>${state.timer.running ? 'Pausa' : 'Starta'}</span>
-            </button>
+              <button type="button" id="station-signal-btn" class="btn btn-soft" style="padding:6px 10px;min-height:36px;font-size:12px;" title="Spela bytessignal">
+                <i data-lucide="volume-2" style="width:14px;height:14px;"></i>
+                <span>Signal</span>
+              </button>
 
-            <button type="button" id="station-rotate-btn" class="btn btn-amber" style="padding:8px 12px;min-height:38px;font-size:12.5px;" title="Rotera tröjfärgerna till nästa station på isen">
-              <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
-              <span>Rotera</span>
-            </button>
-
-            <button type="button" id="station-signal-btn" class="btn btn-soft" style="padding:8px 11px;min-height:38px;font-size:12.5px;" title="Spela bytessignal">
-              <i data-lucide="volume-2" style="width:15px;height:15px;"></i>
-              <span>Signal</span>
-            </button>
-
-            <button type="button" id="station-timer-reset-btn" class="btn btn-soft" style="padding:8px 10px;min-height:38px;font-size:12.5px;" aria-label="Återställ timer">
-              <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
-            </button>
+              <button type="button" id="station-timer-reset-btn" class="btn btn-soft" style="padding:6px 9px;min-height:36px;" title="Återställ timer" aria-label="Återställ timer">
+                <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -3432,7 +4156,7 @@
       const activeColors = getActiveColors();
       const groups = computeGroups();
       const manualCount = getManualActiveCount();
-      const buddyCount = state.buddyPairs.length;
+      const buddyCount = state.buddyPairs.length + (state.avoidPairs || []).length;
 
       return `
         <section style="display:flex;flex-direction:column;gap:16px;">
@@ -3452,7 +4176,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
                 <button type="button" id="step2-buddy-modal-btn" class="btn btn-amber">
                   <i data-lucide="link-2" style="width:16px;height:16px;"></i>
-                  <span class="t-nums">Kompis-lås (${buddyCount})</span>
+                  <span class="t-nums">Kompis / Sära (${buddyCount})</span>
                 </button>
                 <button type="button" id="step2-copy-btn" class="btn btn-emerald">
                   <i data-lucide="copy" style="width:16px;height:16px;"></i>
@@ -3475,7 +4199,7 @@
                 </button>
               </div>
 
-              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,130px),1fr));gap:8px;">
                 ${state.colors.map((col) => {
                   const bg = col.headerHex || col.hex;
                   return `
@@ -3496,7 +4220,7 @@
             </div>
 
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;flex:1;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;flex:1;">
                 ${[
                   { id: 'level', icon: 'layers', title: 'Lika nivå', desc: 'Liknande åkning' },
                   { id: 'balanced', icon: 'shuffle', title: 'Jämna lag', desc: 'Jämn styrkesnitt' },
@@ -3591,6 +4315,7 @@
                                     <div style="min-width:0;">
                                       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                                         <span style="font-size:14.5px;font-weight:700;color:var(--ink-primary);">${escapeHtml(p.name)}</span>
+                                        ${p.isGoalie ? `<span class="badge" style="background:var(--accent-purple-soft);color:var(--accent-purple-dark);font-weight:800;">MV</span>` : ''}
                                         ${p.isBuddy
                                           ? `<span class="badge" style="background:var(--accent-amber-soft);color:var(--accent-amber-dark);" title="Kompis-lås med ${escapeHtml(p.buddyName)}">
                                               <i data-lucide="link-2" style="width:11px;height:11px;"></i> Par: ${escapeHtml(p.buddyName.split(' ')[0])}
@@ -3695,6 +4420,21 @@
           `;
         }).join('');
 
+        const mobileDotsSvg = jerseysHere.slice(0, 5).map((col, idx) => {
+          const cx = x + 24 + idx * 24;
+          const cy = y + 74;
+          return `
+            <circle
+              cx="${cx}"
+              cy="${cy}"
+              r="9"
+              fill="${escapeHtml(col.hex)}"
+              stroke="${col.isLight ? '#475569' : '#FFFFFF'}"
+              stroke-width="2"
+            />
+          `;
+        }).join('');
+
         return `
           <g style="cursor:pointer;" data-select-zone="${escapeHtml(z.id)}" role="button" tabindex="0" aria-label="Välj ${escapeHtml(z.name)}">
             <rect
@@ -3705,29 +4445,42 @@
               rx="12"
               fill="${cardFill(z.id)}"
               stroke="${cardStroke(z.id)}"
-              stroke-width="${isSel ? '2.6' : '1.4'}"
+              stroke-width="${isSel ? '2.8' : '1.5'}"
             />
-            ${dotsSvg}
-            <text x="${x + 12}" y="${y + 21}" font-size="10.5" font-weight="800" fill="${subColor}">
-              ${escapeHtml(z.name)} • ${Number(z.minutes) || 15}m
-            </text>
-            <text x="${x + 12}" y="${y + 43}" font-size="13" font-weight="800" fill="${titleColor}">
-              ${escapeHtml(d.title.slice(0, 27))}
-            </text>
-            <text x="${x + 12}" y="${y + 62}" font-size="10.5" font-weight="600" fill="${mutedColor}">
-              ${escapeHtml(d.category)} (${escapeHtml(d.ages)})
-            </text>
-            <text x="${x + 12}" y="${y + 82}" font-size="10" font-weight="700" fill="${isSel ? subColor : mutedColor}">
-              ${jerseysHere.length > 0
-                ? `Tröjor här: ${escapeHtml(jerseysHere.map((c) => c.name).join(', '))}`
-                : (isSel ? 'Vald yta' : 'Tryck för att välja yta')}
-            </text>
+            <!-- Detaljvy för surfplatta/dator och helskärm -->
+            <g class="rink-card-desktop">
+              ${dotsSvg}
+              <text x="${x + 12}" y="${y + 21}" font-size="10.5" font-weight="800" fill="${subColor}">
+                ${escapeHtml(z.name)} • ${Number(z.minutes) || 15}m
+              </text>
+              <text x="${x + 12}" y="${y + 43}" font-size="13" font-weight="800" fill="${titleColor}">
+                ${escapeHtml(d.title.slice(0, 27))}
+              </text>
+              <text x="${x + 12}" y="${y + 62}" font-size="10.5" font-weight="600" fill="${mutedColor}">
+                ${escapeHtml(d.category)} (${escapeHtml(d.ages)})
+              </text>
+              <text x="${x + 12}" y="${y + 82}" font-size="10" font-weight="700" fill="${isSel ? subColor : mutedColor}">
+                ${jerseysHere.length > 0
+                  ? `Tröjor här: ${escapeHtml(jerseysHere.map((c) => c.name).join(', '))}`
+                  : (isSel ? 'Vald yta' : 'Tryck för att välja yta')}
+              </text>
+            </g>
+            <!-- Lättläst mobilvy (<640px): stora rubriker + tydliga tröjprickar -->
+            <g class="rink-card-mobile">
+              <text x="${x + 16}" y="${y + 30}" font-size="18" font-weight="800" fill="${subColor}">
+                Yta ${zoneIdx + 1} • ${Number(z.minutes) || 15}m
+              </text>
+              <text x="${x + 16}" y="${y + 52}" font-size="14" font-weight="700" fill="${titleColor}">
+                ${escapeHtml(d.title.slice(0, 20))}
+              </text>
+              ${mobileDotsSvg}
+            </g>
           </g>
         `;
       };
 
       return `
-        <div class="rink-stage ${state.practice.discoMode ? 'disco-mode' : ''}">
+        <div class="rink-stage ${state.practice.discoMode ? 'disco-mode' : ''} ${largeMode ? 'is-large-mode' : ''}">
           <svg viewBox="0 0 640 300" width="100%" style="display:block;height:auto;" role="img" aria-label="Taktisk isrinkskiss med tekningscirklar, målgårdar och 4 stationer">
             <!-- Sarg med rundade hörn -->
             <rect x="12" y="12" width="616" height="276" rx="76" fill="${iceFill}" stroke="${boardStroke}" stroke-width="3.5" />
@@ -3801,6 +4554,9 @@
                   <i data-lucide="refresh-cw" style="width:17px;height:17px;"></i>
                   <span>Rotera tröjor</span>
                 </button>
+                <button type="button" id="station-shift-cycle-btn" class="btn t-nums" style="min-height:48px;padding:10px 14px;background:${state.shiftTimer.intervalSec > 0 ? '#0284C7' : '#172B46'};color:#FFFFFF;border-color:#2C486E;">
+                  <span>Bytestuta: <strong class="js-shift-timer-readout">${state.shiftTimer.intervalSec > 0 ? (state.timer.running ? `${state.shiftTimer.remainingSec}s` : `${state.shiftTimer.intervalSec}s`) : 'Av'}</strong></span>
+                </button>
                 <button type="button" id="fs-signal-btn" class="btn" style="min-height:48px;padding:10px 14px;background:#172B46;color:#FFFFFF;border-color:#2C486E;">
                   <i data-lucide="volume-2" style="width:17px;height:17px;"></i>
                   <span>Signal</span>
@@ -3812,9 +4568,49 @@
               </div>
             </div>
 
-            ${renderTacticalRinkSvg(true)}
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#0F1E33;border:1px solid #1E3452;border-radius:14px;padding:9px 14px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button
+                  type="button"
+                  id="fs-draw-toggle-btn"
+                  class="btn ${rinkDrawActive ? 'btn-ice' : 'btn-soft'}"
+                  style="min-height:38px;padding:7px 13px;font-size:13px;${rinkDrawActive ? '' : 'background:#172B46;color:#E2E8F0;border-color:#2C486E;'}"
+                >
+                  <i data-lucide="pencil" style="width:15px;height:15px;"></i>
+                  <span>Ritbräda: ${rinkDrawActive ? 'På (rita på isen)' : 'Av'}</span>
+                </button>
+                ${rinkDrawActive
+                  ? `<div style="display:flex;align-items:center;gap:6px;">
+                      ${['#EF4444', '#FFFFFF', '#38BDF8', '#FACC15'].map((hex) => `
+                        <button
+                          type="button"
+                          data-draw-color="${hex}"
+                          aria-label="Välj ritfärg ${hex}"
+                          style="width:32px;height:32px;min-height:32px;border-radius:999px;background:${hex};border:3px solid ${rinkDrawColor === hex ? '#10B981' : 'rgba(255,255,255,0.28)'};cursor:pointer;padding:0;"
+                        ></button>
+                      `).join('')}
+                    </div>`
+                  : ''
+                }
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" id="fs-draw-undo-btn" class="btn" style="min-height:36px;padding:6px 11px;font-size:12px;background:#172B46;color:#E2E8F0;border-color:#2C486E;" ${rinkDrawStrokes.length === 0 ? 'disabled' : ''}>
+                  <i data-lucide="undo-2" style="width:14px;height:14px;"></i>
+                  <span>Ångra streck</span>
+                </button>
+                <button type="button" id="fs-draw-clear-btn" class="btn" style="min-height:36px;padding:6px 11px;font-size:12px;background:#172B46;color:#FCA5A5;border-color:#2C486E;" ${rinkDrawStrokes.length === 0 ? 'disabled' : ''}>
+                  <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                  <span>Sudda</span>
+                </button>
+              </div>
+            </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+            <div class="draw-stage-wrap">
+              ${renderTacticalRinkSvg(true)}
+              <canvas id="rink-draw-canvas" class="draw-canvas-overlay ${rinkDrawActive ? 'is-drawing' : ''}" aria-label="Ritbräda över isrinken"></canvas>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;">
               ${state.practice.zones.map((z, idx) => {
                 const d = getDrillById(z.drillId);
                 const jerseys = getJerseyColorsAtZoneIndex(idx);
@@ -3842,9 +4638,10 @@
       const activeZone = state.practice.zones.find((z) => z.id === selectedZoneId) || state.practice.zones[0];
       const activeDrill = getDrillById(activeZone?.drillId);
       const categories = ['Alla', 'Lek', 'Skridsko', 'Puck', 'Spel', 'Disco'];
+      const allDrills = getAllDrills();
       const filteredDrills = state.drillCategoryFilter === 'Alla'
-        ? DRILL_LIBRARY
-        : DRILL_LIBRARY.filter((d) => d.category === state.drillCategoryFilter);
+        ? allDrills
+        : allDrills.filter((d) => d.category === state.drillCategoryFilter);
 
       return `
         <section style="display:flex;flex-direction:column;gap:16px;">
@@ -3877,7 +4674,7 @@
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;">
               ${PRACTICE_TEMPLATES.map((tpl) => {
                 const isSelected = state.practice.id === tpl.id;
                 return `
@@ -3897,7 +4694,7 @@
             </div>
 
             <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-              <div style="flex:1;min-width:220px;">
+              <div style="flex:1 1 200px;min-width:0;">
                 <label for="practice-title-input" style="display:block;font-size:11.5px;font-weight:700;color:var(--ink-muted);margin-bottom:4px;">Passets namn</label>
                 <input
                   type="text"
@@ -3960,10 +4757,14 @@
 
               <!-- Snabbfilter för övningsbanken -->
               <div style="padding-top:4px;display:flex;flex-direction:column;gap:8px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                   <span style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">
-                    Snabbfilter i övningsbanken (sätt på ${escapeHtml(activeZone?.name?.split('–')[0]?.trim() || 'vald yta')})
+                    Övningsbank (sätt på ${escapeHtml(activeZone?.name?.split('–')[0]?.trim() || 'vald yta')})
                   </span>
+                  <button type="button" id="practice-add-drill-btn" class="btn btn-soft" style="min-height:34px;padding:5px 10px;font-size:12px;">
+                    <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                    <span>Egen övning (${(state.customDrills || []).length})</span>
+                  </button>
                 </div>
                 <div class="chip-scroll" role="group" aria-label="Filtrera övningsbank">
                   ${categories.map((cat) => `
@@ -4071,7 +4872,7 @@
               ? `<div class="empty-state-box">
                   <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">Inga egna pass sparade ännu. Klicka på <strong>Spara pass</strong> ovan när du har satt ett upplägg du vill återanvända.</p>
                 </div>`
-              : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+              : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;">
                   ${state.customSessions.map((s) => `
                     <div style="border:1px solid var(--border-subtle);border-radius:14px;padding:12px 14px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;">
                       <div style="min-width:0;">
@@ -4124,7 +4925,7 @@
             </div>
 
             <!-- Snabbpaket med ett klick -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px;">
               <button type="button" data-jersey-preset="4stations" class="btn btn-soft" style="justify-content:flex-start;text-align:left;padding:11px 13px;">
                 <i data-lucide="layout-grid" style="width:17px;height:17px;color:var(--accent-ice);flex-shrink:0;"></i>
                 <div>
@@ -4151,7 +4952,7 @@
             </div>
 
             <!-- Aktiva och tillgängliga tröjor i listan -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;">
               ${state.colors.map((col) => `
                 <div style="padding:10px 12px;border-radius:12px;border:1.5px solid ${col.active ? 'var(--accent-ice)' : 'var(--border-subtle)'};background:${col.active ? 'var(--bg-surface)' : 'var(--bg-subtle)'};display:flex;align-items:center;justify-content:space-between;gap:8px;opacity:${col.active ? '1' : '0.68'};">
                   <button
@@ -4210,7 +5011,7 @@
                   value="${escapeHtml(newColorName)}"
                   placeholder="Valfritt namn (lämna tomt för '${escapeHtml(selectedSwatch.name)}' eller skriv t.ex. Målvakter)..."
                   class="input-field"
-                  style="flex:1;min-width:220px;"
+                  style="flex:1 1 200px;min-width:0;"
                 />
                 <button type="button" id="step3-add-color-btn" class="btn btn-ice">
                   <i data-lucide="plus" style="width:17px;height:17px;"></i>
@@ -4226,7 +5027,7 @@
               <div>
                 <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink-primary);">Säker Lagkod &amp; Direktdelning (QR / Länk)</h3>
                 <p style="margin:3px 0 0;font-size:13px;color:var(--ink-secondary);">
-                  Delar en krypterad/kodad ögonblicksbild av dagens närvaro (${presentCount}/${state.players.length} barn), tröjgrupper och passplan direkt till en annan ledares mobil – helt utan konto eller server.
+                  Delar en kodad ögonblicksbild av dagens närvaro (${presentCount}/${state.players.length} barn), tröjgrupper och passplan direkt till en annan ledares mobil – helt utan konto eller server.
                 </p>
               </div>
 
@@ -4238,7 +5039,7 @@
                   }
                 </div>
 
-                <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:9px;">
+                <div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:9px;">
                   <div>
                     <div style="font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Säker lagkod</div>
                     <div class="t-nums" style="font-size:19px;font-weight:800;color:var(--ink-primary);letter-spacing:0.04em;word-break:break-all;">
@@ -4374,9 +5175,16 @@
             </div>
 
             <!-- Periodväljare + Samlad resultatrad -->
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:12px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-right:2px;">Period:</span>
+            <div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="section-kicker">Aktiv period</span>
+                <div class="t-nums" style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;">
+                  <span style="color:var(--ink-secondary);">Skott: <strong style="color:var(--ink-primary);font-size:16px;">${sides.leftShots}–${sides.rightShots}</strong></span>
+                  <span style="color:var(--border-strong);">•</span>
+                  <span style="color:var(--ink-secondary);">Mål: <strong style="color:var(--accent-amber-dark);font-size:16px;">${sides.leftGoals}–${sides.rightGoals}</strong></span>
+                </div>
+              </div>
+              <div class="period-grid">
                 ${['P1', 'P2', 'P3', 'ÖT'].map((p) => {
                   const active = state.shots.period === p;
                   return `
@@ -4384,23 +5192,122 @@
                       type="button"
                       data-shot-period="${p}"
                       class="btn t-nums ${active ? 'btn-ice' : 'btn-soft'}"
-                      style="padding:6px 12px;min-height:36px;font-size:12.5px;"
+                      style="padding:6px 6px;min-height:38px;font-size:12px;flex-direction:column;gap:1px;"
                     >
-                      ${p} (${getPeriodPairText(p)})
+                      <span style="font-weight:800;">${p}</span>
+                      <span style="font-size:11px;opacity:${active ? '0.92' : '0.75'};">${getPeriodPairText(p)}</span>
                     </button>
                   `;
                 }).join('')}
               </div>
-
-              <div class="t-nums" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700;">
-                <span style="color:var(--ink-secondary);">Skott: <strong style="color:var(--ink-primary);font-size:16px;">${sides.leftShots}–${sides.rightShots}</strong></span>
-                <span style="color:var(--border-strong);">•</span>
-                <span style="color:var(--ink-secondary);">Mål: <strong style="color:var(--accent-amber-dark);font-size:16px;">${sides.leftGoals}–${sides.rightGoals}</strong></span>
-              </div>
             </div>
 
+            <!-- Växlare: Snabbknappar eller Skottkarta -->
+            <div class="shot-controls-row">
+              <div class="segmented-bar" style="grid-template-columns:1fr 1fr;">
+                <button type="button" data-shot-view="buttons" class="segmented-btn ${state.shots.viewMode !== 'map' ? 'is-active' : ''}">
+                  <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                  <span>Snabbknappar</span>
+                </button>
+                <button type="button" data-shot-view="map" class="segmented-btn ${state.shots.viewMode === 'map' ? 'is-active' : ''}">
+                  <i data-lucide="target" style="width:14px;height:14px;"></i>
+                  <span>Skottkarta</span>
+                </button>
+              </div>
+              ${state.shots.viewMode === 'map'
+                ? `<div class="segmented-bar" style="grid-template-columns:1fr 1fr;">
+                    <button type="button" data-map-event="shot" class="segmented-btn ${state.shots.mapEventType !== 'goal' ? 'is-active' : ''}">
+                      <span>Tryck = Skott</span>
+                    </button>
+                    <button type="button" data-map-event="goal" class="segmented-btn ${state.shots.mapEventType === 'goal' ? 'is-active' : ''}">
+                      <i data-lucide="award" style="width:14px;height:14px;color:var(--accent-amber-dark);"></i>
+                      <span>Tryck = Mål</span>
+                    </button>
+                  </div>`
+                : ''
+              }
+            </div>
+
+            ${state.shots.viewMode === 'map'
+              ? (() => {
+                  const isDark = state.theme === 'dark';
+                  const iceFill = isDark ? '#0D213A' : '#F2F9FF';
+                  const boardStroke = isDark ? '#38BDF8' : '#0284C7';
+                  const pts = (state.shots.shotPoints || []).map((pt) => {
+                    const isLeft = pt.side === sides.leftSide;
+                    const fill = pt.type === 'goal' ? '#FACC15' : (isLeft ? sides.leftBarHex : sides.rightBarHex);
+                    const stroke = pt.type === 'goal' ? '#B45309' : '#FFFFFF';
+                    const r = pt.type === 'goal' ? 8.5 : 6;
+                    return `<circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${pt.type === 'goal' ? '2.4' : '1.6'}" />`;
+                  }).join('');
+
+                  return `
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                      <div class="shot-map-score-grid">
+                        <div style="background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <strong style="font-size:13.5px;color:${sides.leftColorHex};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">← ${escapeHtml(sides.leftName)}</strong>
+                            <span class="t-nums" style="font-size:18px;font-weight:800;color:var(--ink-primary);">${sides.leftShots} skott</span>
+                          </div>
+                          <div class="t-nums" style="font-size:12px;color:var(--ink-secondary);display:flex;justify-content:space-between;">
+                            <span>Mål: <strong>${sides.leftGoals}</strong></span>
+                            <span>MV SV%: <strong style="color:var(--accent-emerald-dark);">${sides.leftGoalieSv}</strong></span>
+                          </div>
+                        </div>
+                        <div style="background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <strong style="font-size:13.5px;color:${sides.rightColorHex};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(sides.rightName)} →</strong>
+                            <span class="t-nums" style="font-size:18px;font-weight:800;color:var(--ink-primary);">${sides.rightShots} skott</span>
+                          </div>
+                          <div class="t-nums" style="font-size:12px;color:var(--ink-secondary);display:flex;justify-content:space-between;">
+                            <span>Mål: <strong>${sides.rightGoals}</strong></span>
+                            <span>MV SV%: <strong style="color:var(--accent-emerald-dark);">${sides.rightGoalieSv}</strong></span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="shot-map-stage">
+                        <svg id="shot-map-svg" viewBox="0 0 640 300" width="100%" style="display:block;height:auto;" role="img" aria-label="Klickbar skottkarta. Tryck vänster halva för vänster lag och höger halva för höger lag.">
+                          <rect x="12" y="12" width="616" height="276" rx="76" fill="${iceFill}" stroke="${boardStroke}" stroke-width="3.5" />
+                          <line x1="58" y1="22" x2="58" y2="278" stroke="#EF4444" stroke-width="2" stroke-opacity="0.6" />
+                          <line x1="582" y1="22" x2="582" y2="278" stroke="#EF4444" stroke-width="2" stroke-opacity="0.6" />
+                          <line x1="222" y1="14" x2="222" y2="286" stroke="#0284C7" stroke-width="3" stroke-opacity="0.4" />
+                          <line x1="418" y1="14" x2="418" y2="286" stroke="#0284C7" stroke-width="3" stroke-opacity="0.4" />
+                          <line x1="320" y1="14" x2="320" y2="286" stroke="#EF4444" stroke-width="3" stroke-dasharray="8 5" stroke-opacity="0.65" />
+                          <circle cx="320" cy="150" r="36" fill="none" stroke="#0284C7" stroke-width="2" stroke-opacity="0.45" />
+                          <circle cx="132" cy="82" r="26" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-opacity="0.35" />
+                          <circle cx="132" cy="218" r="26" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-opacity="0.35" />
+                          <circle cx="508" cy="82" r="26" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-opacity="0.35" />
+                          <circle cx="508" cy="218" r="26" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-opacity="0.35" />
+                          <path d="M58 130 A20 20 0 0 1 58 170 Z" fill="rgba(56, 189, 248, 0.3)" stroke="#0284C7" stroke-width="1.5" />
+                          <rect x="44" y="136" width="14" height="28" rx="3" fill="#FFFFFF" stroke="#EF4444" stroke-width="2" />
+                          <path d="M582 130 A20 20 0 0 0 582 170 Z" fill="rgba(56, 189, 248, 0.3)" stroke="#0284C7" stroke-width="1.5" />
+                          <rect x="582" y="136" width="14" height="28" rx="3" fill="#FFFFFF" stroke="#EF4444" stroke-width="2" />
+
+                          <text x="166" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isDark ? '#93C5FD' : '#0369A1'}">
+                            Tryck här = ${escapeHtml(sides.leftName)}
+                          </text>
+                          <text x="474" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isDark ? '#6EE7B7' : '#047857'}">
+                            Tryck här = ${escapeHtml(sides.rightName)}
+                          </text>
+
+                          ${pts}
+                        </svg>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:var(--ink-muted);">
+                        <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                          <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:999px;background:${sides.leftBarHex};display:inline-block;"></span>${escapeHtml(sides.leftName)}</span>
+                          <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:999px;background:${sides.rightBarHex};display:inline-block;"></span>${escapeHtml(sides.rightName)}</span>
+                          <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:999px;background:#FACC15;border:1.5px solid #B45309;display:inline-block;"></span>Mål</span>
+                        </span>
+                        <span class="t-nums" style="font-weight:700;">${(state.shots.shotPoints || []).length} markerade skott</span>
+                      </div>
+                    </div>
+                  `;
+                })()
+              : `
             <!-- Två rena laghalvor -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;">
               <!-- Vänster laghalva -->
               <div class="scoreboard-team-card">
                 <input
@@ -4522,6 +5429,10 @@
               </div>
             </div>
 
+
+            `
+            }
+
             <!-- Skottfördelningsmätare (solida färger) -->
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="t-nums" style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-secondary);">
@@ -4585,33 +5496,16 @@
               </div>
             </div>
 
-            <!-- Snabbfilter för materialaren -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
-              <button
-                type="button"
-                data-sharp-filter="all"
-                class="btn t-nums"
-                style="background:${state.sharpeningFilter === 'all' ? 'var(--accent-ice-dark)' : 'var(--bg-elevated)'};color:${state.sharpeningFilter === 'all' ? '#FFFFFF' : 'var(--ink-primary)'};"
-              >
-                <span>Alla skridskor (${enriched.length})</span>
+            <!-- Snabbfilter för materialaren (samma rena segmented-bar som i Närvaro) -->
+            <div class="segmented-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+              <button type="button" data-sharp-filter="all" class="segmented-btn t-nums ${state.sharpeningFilter === 'all' ? 'is-active' : ''}">
+                Alla (${enriched.length})
               </button>
-              <button
-                type="button"
-                data-sharp-filter="queue"
-                class="btn t-nums"
-                style="background:${state.sharpeningFilter === 'queue' ? 'var(--accent-coral)' : 'var(--accent-coral-soft)'};color:${state.sharpeningFilter === 'queue' ? '#FFFFFF' : 'var(--accent-coral-dark)'};"
-              >
-                <i data-lucide="alert-circle" style="width:15px;height:15px;"></i>
-                <span>Att slipa nu (${queueCount})</span>
+              <button type="button" data-sharp-filter="queue" class="segmented-btn t-nums ${state.sharpeningFilter === 'queue' ? 'is-active' : ''}" style="${state.sharpeningFilter === 'queue' ? 'color:var(--accent-coral-dark);' : ''}">
+                Att slipa (${queueCount})
               </button>
-              <button
-                type="button"
-                data-sharp-filter="fresh"
-                class="btn t-nums"
-                style="background:${state.sharpeningFilter === 'fresh' ? 'var(--accent-emerald-dark)' : 'var(--accent-emerald-soft)'};color:${state.sharpeningFilter === 'fresh' ? '#FFFFFF' : 'var(--accent-emerald-dark)'};"
-              >
-                <i data-lucide="check-circle-2" style="width:15px;height:15px;"></i>
-                <span>Nyslipade (${freshCount})</span>
+              <button type="button" data-sharp-filter="fresh" class="segmented-btn t-nums ${state.sharpeningFilter === 'fresh' ? 'is-active' : ''}" style="${state.sharpeningFilter === 'fresh' ? 'color:var(--accent-emerald-dark);' : ''}">
+                Nyslipat (${freshCount})
               </button>
             </div>
           </div>
@@ -4632,6 +5526,8 @@
             : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,348px),1fr));gap:12px;">
                 ${visibleItems.map(({ player, status, rec }) => {
                   const hollowVal = rec.hollow || state.sharpening.defaultHollow;
+                  const skateSizeVal = rec.skateSize || '';
+                  const sharpenCount = Number(rec.sharpenCount) || 0;
                   const noteVal = rec.note || '';
                   const doneToday = (rec.lastSharpenedIso || rec.lastSharpened) === todayIso && !rec.urgentFlag;
                   const isUrgent = Boolean(rec.urgentFlag);
@@ -4646,7 +5542,7 @@
                             <span class="badge t-nums" style="background:${status.badgeBg};color:${status.badgeText};">${escapeHtml(status.label)}</span>
                           </div>
                           <div class="t-nums" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">
-                            Född ${player.birthYear} • ${escapeHtml(status.subLabel)}
+                            Född ${player.birthYear} • ${escapeHtml(status.subLabel)}${sharpenCount > 0 ? ` • Slipat ${sharpenCount} ggr` : ''}
                           </div>
                         </div>
                       </div>
@@ -4682,6 +5578,17 @@
                           </select>
                         </div>
                         <div>
+                          <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Storlek / Profil</label>
+                          <input
+                            type="text"
+                            data-sharp-size="${player.id}"
+                            value="${escapeHtml(skateSizeVal)}"
+                            placeholder="T.ex. 34 / 2Y"
+                            class="input-field"
+                            style="min-height:38px;padding:6px 10px;font-size:12.5px;"
+                          />
+                        </div>
+                        <div class="sharp-note-col">
                           <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:3px;">Notering i sliprummet</label>
                           <input
                             type="text"
@@ -4843,7 +5750,7 @@
                 </button>
               </div>
 
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;">
                 <div>
                   <label for="modal-player-name" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">Barnets namn *</label>
                   <input
@@ -4893,7 +5800,7 @@
 
               <div>
                 <span style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Åkning</span>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;">
                   ${[1, 2, 3].map((lvlNum) => {
                     const info = SKATING_LEVELS[lvlNum];
                     const selected = Number(d.level) === lvlNum;
@@ -4934,6 +5841,33 @@
                 </div>
               </div>
 
+              <div style="display:grid;grid-template-columns:1fr;gap:10px;padding-top:4px;border-top:1px solid var(--border-subtle);">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">Målvakt (MV)</div>
+                    <div style="font-size:11.5px;color:var(--ink-muted);">Fördelas automatiskt till varsitt lag vid gruppindelning</div>
+                  </div>
+                  <button
+                    type="button"
+                    id="toggle-player-goalie-btn"
+                    class="btn ${d.isGoalie ? 'btn-ice' : 'btn-soft'}"
+                    style="min-height:38px;padding:7px 14px;font-size:12.5px;"
+                  >
+                    ${d.isGoalie ? 'Ja — Målvakt' : 'Utespelare'}
+                  </button>
+                </div>
+                <div>
+                  <label for="modal-player-note" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">Allergi / Trygghetsnotis (endast ledarvy)</label>
+                  <input
+                    type="text"
+                    id="modal-player-note"
+                    value="${escapeHtml(d.coachNote || '')}"
+                    placeholder="Valfritt, t.ex. Astma – inhalator i väskan"
+                    class="input-field"
+                  />
+                </div>
+              </div>
+
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
                 ${playerModal.mode === 'edit'
                   ? `<button type="button" id="delete-player-modal-btn" class="btn btn-soft-coral">
@@ -4955,64 +5889,259 @@
       if (buddyModalOpen) {
         const sortedRoster = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'sv'));
         html += `
-          <div class="modal-backdrop" id="buddy-modal-backdrop" data-modal-backdrop="buddy" role="dialog" aria-modal="true" aria-label="Kompis-lås">
-            <div class="card" style="width:100%;max-width:480px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+          <div class="modal-backdrop" id="buddy-modal-backdrop" data-modal-backdrop="buddy" role="dialog" aria-modal="true" aria-label="Kompis-lås och Sära på">
+            <div class="card" style="width:100%;max-width:500px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <h3 style="margin:0;font-size:18px;font-weight:800;">Kompis-garanti ("Håll ihop par")</h3>
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Kompis-lås &amp; Sära på</h3>
                 <button type="button" id="close-buddy-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
                   <i data-lucide="x" style="width:16px;height:16px;"></i>
                 </button>
               </div>
-              <p style="margin:0;font-size:13px;color:var(--ink-secondary);">
-                Lås ihop syskon eller bästisar så lägger den automatiska gruppindelningen dem alltid i samma tröjfärg när båda är på plats.
-              </p>
 
-              ${sortedRoster.length < 2
-                ? `<div class="empty-state-box">Lägg till minst två barn i listan först.</div>`
-                : `<div style="display:flex;flex-direction:column;gap:8px;background:var(--bg-subtle);padding:12px;border-radius:14px;border:1px solid var(--border-subtle);">
-                    <div class="buddy-select-grid">
-                      <select id="buddy-select-a" class="input-field" style="min-height:44px;padding:8px 10px;">
-                        <option value="">Välj barn 1...</option>
-                        ${sortedRoster.map((p) => `<option value="${escapeHtml(p.id)}" ${buddyPickA === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.birthYear})</option>`).join('')}
-                      </select>
-                      <select id="buddy-select-b" class="input-field" style="min-height:44px;padding:8px 10px;">
-                        <option value="">Välj barn 2...</option>
-                        ${sortedRoster.map((p) => `<option value="${escapeHtml(p.id)}" ${buddyPickB === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.birthYear})</option>`).join('')}
-                      </select>
-                    </div>
-                    <button type="button" id="add-buddy-pair-btn" class="btn btn-ice">
-                      <i data-lucide="link-2" style="width:16px;height:16px;"></i>
-                      <span>Lås ihop kompis-par</span>
-                    </button>
+              <div class="segmented-bar" style="grid-template-columns:1fr 1fr;">
+                <button type="button" data-buddy-tab="buddy" class="segmented-btn t-nums ${buddyModalTab === 'buddy' ? 'is-active' : ''}">
+                  Håll ihop (${state.buddyPairs.length})
+                </button>
+                <button type="button" data-buddy-tab="avoid" class="segmented-btn t-nums ${buddyModalTab === 'avoid' ? 'is-active' : ''}">
+                  Sära på (${(state.avoidPairs || []).length})
+                </button>
+              </div>
+
+              ${buddyModalTab === 'buddy'
+                ? `<p style="margin:0;font-size:13px;color:var(--ink-secondary);">
+                    Lås ihop 2 till 4 syskon eller kompisar så hamnar de alltid i samma tröjfärg.
+                  </p>
+                  ${sortedRoster.length < 2
+                    ? `<div class="empty-state-box">Lägg till minst två barn i listan först.</div>`
+                    : `<div style="display:flex;flex-direction:column;gap:8px;background:var(--bg-subtle);padding:12px;border-radius:14px;border:1px solid var(--border-subtle);">
+                        <div class="buddy-select-grid">
+                          ${[0, 1, 2, 3].map((slot) => `
+                            <select data-buddy-slot="${slot}" class="input-field" style="min-height:42px;padding:7px 10px;font-size:13px;">
+                              <option value="">${slot < 2 ? `Välj barn ${slot + 1}...` : `Barn ${slot + 1} (valfritt)...`}</option>
+                              ${sortedRoster.map((p) => `<option value="${escapeHtml(p.id)}" ${buddyPickIds[slot] === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.birthYear})</option>`).join('')}
+                            </select>
+                          `).join('')}
+                        </div>
+                        <button type="button" id="add-buddy-pair-btn" class="btn btn-ice">
+                          <i data-lucide="link-2" style="width:16px;height:16px;"></i>
+                          <span>Lås ihop kompisar</span>
+                        </button>
+                      </div>`
+                  }
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${state.buddyPairs.length === 0
+                      ? `<div style="font-size:13px;color:var(--ink-muted);padding:4px 0;">Inga kompis-kluster låsta ännu.</div>`
+                      : state.buddyPairs.map((ids, idx) => {
+                          const names = ids.map((id) => state.players.find((p) => p.id === id)?.name).filter(Boolean);
+                          if (names.length < 2) return '';
+                          return `
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--accent-amber-soft);color:var(--accent-amber-dark);">
+                              <span style="font-size:13px;font-weight:700;">${escapeHtml(names.join(' + '))}</span>
+                              <button type="button" data-remove-buddy="${idx}" class="btn btn-soft" style="min-height:34px;padding:5px 10px;font-size:12px;">Ta bort</button>
+                            </div>
+                          `;
+                        }).join('')
+                    }
+                  </div>`
+                : `<p style="margin:0;font-size:13px;color:var(--ink-secondary);">
+                    Välj två barn som mår bättre av att vara i olika grupper för bättre fokus på isen.
+                  </p>
+                  ${sortedRoster.length < 2
+                    ? `<div class="empty-state-box">Lägg till minst två barn i listan först.</div>`
+                    : `<div style="display:flex;flex-direction:column;gap:8px;background:var(--bg-subtle);padding:12px;border-radius:14px;border:1px solid var(--border-subtle);">
+                        <div class="buddy-select-grid">
+                          <select id="avoid-select-a" class="input-field" style="min-height:42px;padding:7px 10px;font-size:13px;">
+                            <option value="">Välj barn 1...</option>
+                            ${sortedRoster.map((p) => `<option value="${escapeHtml(p.id)}" ${avoidPickA === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.birthYear})</option>`).join('')}
+                          </select>
+                          <select id="avoid-select-b" class="input-field" style="min-height:42px;padding:7px 10px;font-size:13px;">
+                            <option value="">Välj barn 2...</option>
+                            ${sortedRoster.map((p) => `<option value="${escapeHtml(p.id)}" ${avoidPickB === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.birthYear})</option>`).join('')}
+                          </select>
+                        </div>
+                        <button type="button" id="add-avoid-pair-btn" class="btn btn-coral">
+                          <span>Lägg till sära-på</span>
+                        </button>
+                      </div>`
+                  }
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${(state.avoidPairs || []).length === 0
+                      ? `<div style="font-size:13px;color:var(--ink-muted);padding:4px 0;">Inga sära-på-regler tillagda ännu.</div>`
+                      : state.avoidPairs.map(([idA, idB], idx) => {
+                          const pA = state.players.find((p) => p.id === idA);
+                          const pB = state.players.find((p) => p.id === idB);
+                          if (!pA || !pB) return '';
+                          return `
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--accent-coral-soft);color:var(--accent-coral-dark);">
+                              <span style="font-size:13px;font-weight:700;">${escapeHtml(pA.name)} / ${escapeHtml(pB.name)}</span>
+                              <button type="button" data-remove-avoid="${idx}" class="btn btn-soft" style="min-height:34px;padding:5px 10px;font-size:12px;">Ta bort</button>
+                            </div>
+                          `;
+                        }).join('')
+                    }
                   </div>`
               }
-
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <div style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">
-                  Aktiva kompis-lås (${state.buddyPairs.length})
-                </div>
-                ${state.buddyPairs.length === 0
-                  ? `<div style="font-size:13px;color:var(--ink-muted);padding:8px 0;">Inga kompis-par låsta ännu.</div>`
-                  : state.buddyPairs.map(([idA, idB], idx) => {
-                      const pA = state.players.find((p) => p.id === idA);
-                      const pB = state.players.find((p) => p.id === idB);
-                      if (!pA || !pB) return '';
-                      return `
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--accent-amber-soft);color:var(--accent-amber-dark);">
-                          <span style="font-size:13.5px;font-weight:700;">${escapeHtml(pA.name)} + ${escapeHtml(pB.name)}</span>
-                          <button type="button" data-remove-buddy="${idx}" class="btn btn-soft" style="min-height:34px;padding:5px 10px;font-size:12px;">
-                            Ta bort
-                          </button>
-                        </div>
-                      `;
-                    }).join('')
-                }
-              </div>
 
               <div style="display:flex;justify-content:flex-end;padding-top:4px;">
                 <button type="button" id="cancel-buddy-modal-btn" class="btn btn-soft">Klar</button>
               </div>
             </div>
+          </div>
+        `;
+      }
+
+      if (bulkImportModalOpen) {
+        const preview = parseBulkImportText(bulkImportText);
+        html += `
+          <div class="modal-backdrop" id="bulk-modal-backdrop" data-modal-backdrop="bulk" role="dialog" aria-modal="true" aria-label="Massimport av trupp">
+            <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:13px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Massimport (Klistra in lista)</h3>
+                <button type="button" id="close-bulk-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
+                  <i data-lucide="x" style="width:16px;height:16px;"></i>
+                </button>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--ink-secondary);">
+                Klistra in rader direkt från <strong>Svenskalag, Laget.se eller Excel</strong>. Ett barn per rad — t.ex. <code>Liam Lindström, 2018, 070-123 45 67, MV</code>.
+              </p>
+              <textarea
+                id="bulk-import-textarea"
+                rows="7"
+                placeholder="Liam Lindström, 2018, 070-112 34 56, MV&#10;Astrid Berg, 2018&#10;Noah Holm; 2019; 073-334 56 78"
+                class="input-field"
+                style="resize:vertical;font-size:13.5px;line-height:1.45;"
+              >${escapeHtml(bulkImportText)}</textarea>
+              <div id="bulk-preview-count" class="t-nums" style="font-size:12.5px;font-weight:700;color:${preview.length > 0 ? 'var(--accent-emerald-dark)' : 'var(--ink-muted)'};">
+                ${preview.length > 0 ? `Redo att importera ${preview.length} barn (markeras på plats).` : 'Klistra in minst ett namn ovan.'}
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" id="cancel-bulk-modal-btn" class="btn btn-soft">Avbryt</button>
+                <button type="button" id="run-bulk-import-btn" class="btn btn-emerald" ${preview.length === 0 ? 'disabled' : ''}>
+                  Importera (${preview.length})
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (historyModalOpen) {
+        const sessions = state.attendanceHistory || [];
+        const presentNow = getPresentPlayers().length;
+        html += `
+          <div class="modal-backdrop" id="history-modal-backdrop" data-modal-backdrop="history" role="dialog" aria-modal="true" aria-label="Närvarohistorik och LOK-stöd">
+            <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Närvarohistorik &amp; LOK-stöd</h3>
+                <button type="button" id="close-history-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
+                  <i data-lucide="x" style="width:16px;height:16px;"></i>
+                </button>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--ink-secondary);">
+                Logga dagens närvaro i slutet av passet för att bygga säsongshistorik och exportera en Excel-klar CSV för LOK-stöd.
+              </p>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" id="log-today-att-btn" class="btn btn-emerald" ${presentNow === 0 ? 'disabled' : ''}>
+                  <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+                  <span class="t-nums">Logga dagens pass (${presentNow} barn)</span>
+                </button>
+                <button type="button" id="export-lok-csv-btn" class="btn btn-ice" ${sessions.length === 0 ? 'disabled' : ''}>
+                  <i data-lucide="download" style="width:16px;height:16px;"></i>
+                  <span>Exportera LOK-CSV</span>
+                </button>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="t-nums" style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">
+                  Loggade pass (${sessions.length})
+                </div>
+                ${sessions.length === 0
+                  ? `<div class="empty-state-box" style="padding:18px;">Inga pass loggade ännu.</div>`
+                  : sessions.slice(0, 15).map((s) => `
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+                        <div style="min-width:0;">
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ink-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.date)} — ${escapeHtml(s.label)}</div>
+                          <div class="t-nums" style="font-size:11.5px;color:var(--ink-muted);">${(s.presentIds || []).length} av ${s.totalCount || state.players.length} barn på isen</div>
+                        </div>
+                        <button type="button" data-delete-history="${escapeHtml(s.id)}" class="btn btn-soft-coral" style="min-height:34px;padding:5px 9px;" aria-label="Ta bort loggat pass">
+                          <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                        </button>
+                      </div>
+                    `).join('')
+                }
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" id="cancel-history-modal-btn" class="btn btn-soft">Stäng</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (customDrillModalOpen) {
+        const myDrills = state.customDrills || [];
+        html += `
+          <div class="modal-backdrop" id="drill-modal-backdrop" data-modal-backdrop="drill" role="dialog" aria-modal="true" aria-label="Egna övningar">
+            <form id="custom-drill-form" class="card" style="width:100%;max-width:500px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:13px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 style="margin:0;font-size:18px;font-weight:800;">Egna övningar i banken</h3>
+                <button type="button" id="close-drill-modal-btn" class="btn btn-soft" style="padding:7px 9px;min-height:38px;">
+                  <i data-lucide="x" style="width:16px;height:16px;"></i>
+                </button>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr;gap:9px;background:var(--bg-subtle);padding:12px;border-radius:14px;border:1px solid var(--border-subtle);">
+                <div>
+                  <label for="cd-title" style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">Namn på övning *</label>
+                  <input type="text" id="cd-title" required value="${escapeHtml(customDrillDraft.title)}" placeholder="T.ex. 3-zoners passningsstjärna" class="input-field" style="min-height:40px;" />
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div>
+                    <label for="cd-cat" style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">Kategori</label>
+                    <select id="cd-cat" class="input-field" style="min-height:40px;">
+                      ${['Lek', 'Skridsko', 'Puck', 'Spel', 'Disco'].map((c) => `<option value="${c}" ${customDrillDraft.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="cd-ages" style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">Ålder</label>
+                    <input type="text" id="cd-ages" value="${escapeHtml(customDrillDraft.ages)}" placeholder="7–12 år" class="input-field" style="min-height:40px;" />
+                  </div>
+                </div>
+                <div>
+                  <label for="cd-summary" style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">Kort beskrivning</label>
+                  <input type="text" id="cd-summary" value="${escapeHtml(customDrillDraft.summary)}" placeholder="Hur går övningen till?" class="input-field" style="min-height:40px;" />
+                </div>
+                <div>
+                  <label for="cd-tip" style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">Ledartips</label>
+                  <input type="text" id="cd-tip" value="${escapeHtml(customDrillDraft.coachTip)}" placeholder="T.ex. Blicken upp före pass" class="input-field" style="min-height:40px;" />
+                </div>
+                <button type="submit" class="btn btn-emerald">Spara till övningsbanken</button>
+              </div>
+
+              ${myDrills.length > 0
+                ? `<div style="display:flex;flex-direction:column;gap:7px;">
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Sparade egna övningar (${myDrills.length})</div>
+                    ${myDrills.map((d) => `
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+                        <div style="min-width:0;">
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ink-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(d.title)}</div>
+                          <div style="font-size:11.5px;color:var(--ink-muted);">${escapeHtml(d.category)} • ${escapeHtml(d.ages)}</div>
+                        </div>
+                        <button type="button" data-delete-custom-drill="${escapeHtml(d.id)}" class="btn btn-soft-coral" style="min-height:34px;padding:5px 9px;" aria-label="Ta bort övning">
+                          <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>`
+                : ''
+              }
+
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" id="cancel-drill-modal-btn" class="btn btn-soft">Klar</button>
+              </div>
+            </form>
           </div>
         `;
       }
@@ -5086,6 +6215,21 @@
           cleanUrl.hash = '';
           window.history.replaceState({}, '', cleanUrl.toString());
         } catch {}
+        renderModals();
+        return true;
+      }
+      if (customDrillModalOpen) {
+        customDrillModalOpen = false;
+        renderModals();
+        return true;
+      }
+      if (historyModalOpen) {
+        historyModalOpen = false;
+        renderModals();
+        return true;
+      }
+      if (bulkImportModalOpen) {
+        bulkImportModalOpen = false;
         renderModals();
         return true;
       }
@@ -5329,6 +6473,46 @@
           return;
         }
 
+        // Ritbräda färgval i Sarg-läge
+        const drawColorBtn = target.closest('[data-draw-color]');
+        if (drawColorBtn) {
+          rinkDrawColor = drawColorBtn.getAttribute('data-draw-color') || '#EF4444';
+          renderApp();
+          return;
+        }
+
+        // Skotträknare: vy-växlare, kartläge & klick på skottkarta
+        const shotViewBtn = target.closest('[data-shot-view]');
+        if (shotViewBtn) {
+          triggerHaptic(8);
+          state.shots.viewMode = shotViewBtn.getAttribute('data-shot-view') === 'map' ? 'map' : 'buttons';
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const mapEvBtn = target.closest('[data-map-event]');
+        if (mapEvBtn) {
+          triggerHaptic(8);
+          state.shots.mapEventType = mapEvBtn.getAttribute('data-map-event') === 'goal' ? 'goal' : 'shot';
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const shotMapSvg = target.closest('#shot-map-svg');
+        if (shotMapSvg) {
+          const rect = shotMapSvg.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const x = ((e.clientX - rect.left) / rect.width) * 640;
+            const y = ((e.clientY - rect.top) / rect.height) * 300;
+            const sides = getShotSides();
+            const side = x < 320 ? sides.leftSide : sides.rightSide;
+            handleAddShotMapPoint(side, x, y);
+          }
+          return;
+        }
+
         // Skotträknare
         const addShotBtn = target.closest('[data-add-shot]');
         if (addShotBtn) {
@@ -5379,9 +6563,11 @@
             triggerHaptic(16);
             const todayIso = getTodayIso();
             const prev = state.sharpening.records[pid] || {};
+            const alreadyToday = (prev.lastSharpenedIso || prev.lastSharpened) === todayIso && !prev.urgentFlag;
             state.sharpening.records[pid] = {
               ...prev,
               hollow: prev.hollow || state.sharpening.defaultHollow,
+              sharpenCount: alreadyToday ? (Number(prev.sharpenCount) || 1) : ((Number(prev.sharpenCount) || 0) + 1),
               lastSharpenedIso: todayIso,
               lastSharpened: todayIso,
               urgentFlag: false
@@ -5431,9 +6617,34 @@
           case 'fs-signal-btn':
           case 'station-signal-btn': playRinkSignal(); break;
           case 'fs-close-btn': state.rinkFullscreenMode = false; syncWakeLock(); renderApp(); break;
+          case 'station-shift-cycle-btn': cycleShiftTimer(); break;
           case 'station-timer-reset-btn': resetStationTimer(); break;
+          case 'fs-draw-toggle-btn':
+            rinkDrawActive = !rinkDrawActive;
+            renderApp();
+            break;
+          case 'fs-draw-undo-btn':
+            rinkDrawStrokes.pop();
+            renderApp();
+            break;
+          case 'fs-draw-clear-btn':
+            rinkDrawStrokes = [];
+            renderApp();
+            break;
           case 'step1-add-player-btn':
           case 'empty-add-player-btn': openAddPlayerModal(); break;
+          case 'step1-bulk-import-btn':
+            bulkImportModalOpen = true;
+            renderModals();
+            break;
+          case 'step1-history-btn':
+            historyModalOpen = true;
+            renderModals();
+            break;
+          case 'practice-add-drill-btn':
+            customDrillModalOpen = true;
+            renderModals();
+            break;
           case 'empty-load-demo-btn':
           case 'step3-load-demo-btn': handleLoadDemoRoster(); break;
           case 'step1-search-clear-btn': {
@@ -5592,6 +6803,14 @@
           return;
         }
 
+        const sharpSizeId = target.getAttribute('data-sharp-size');
+        if (sharpSizeId) {
+          const prev = state.sharpening.records[sharpSizeId] || {};
+          state.sharpening.records[sharpSizeId] = { ...prev, skateSize: target.value };
+          saveState();
+          return;
+        }
+
         const sharpNoteId = target.getAttribute('data-sharp-note');
         if (sharpNoteId) {
           const prev = state.sharpening.records[sharpNoteId] || {};
@@ -5684,10 +6903,44 @@
           return;
         }
 
+        const buddyTabBtn = target.closest('[data-buddy-tab]');
+        if (buddyTabBtn) {
+          buddyModalTab = buddyTabBtn.getAttribute('data-buddy-tab') === 'avoid' ? 'avoid' : 'buddy';
+          renderModals();
+          return;
+        }
+
         const remBuddy = target.closest('[data-remove-buddy]');
         if (remBuddy) {
           const idx = Number(remBuddy.getAttribute('data-remove-buddy'));
           if (Number.isInteger(idx)) handleRemoveBuddyPair(idx);
+          return;
+        }
+
+        const remAvoid = target.closest('[data-remove-avoid]');
+        if (remAvoid) {
+          const idx = Number(remAvoid.getAttribute('data-remove-avoid'));
+          if (Number.isInteger(idx)) handleRemoveAvoidPair(idx);
+          return;
+        }
+
+        const delHist = target.closest('[data-delete-history]');
+        if (delHist) {
+          const hid = delHist.getAttribute('data-delete-history');
+          state.attendanceHistory = (state.attendanceHistory || []).filter((s) => s.id !== hid);
+          saveState();
+          renderApp();
+          showToast('Loggat pass togs bort.');
+          return;
+        }
+
+        const delCustomDrill = target.closest('[data-delete-custom-drill]');
+        if (delCustomDrill) {
+          const did = delCustomDrill.getAttribute('data-delete-custom-drill');
+          state.customDrills = (state.customDrills || []).filter((d) => d.id !== did);
+          saveState();
+          renderApp();
+          showToast('Egen övning togs bort.');
           return;
         }
 
@@ -5721,12 +6974,45 @@
           case 'delete-player-modal-btn':
             if (playerModal?.data?.id) handleDeletePlayer(playerModal.data.id);
             break;
+          case 'toggle-player-goalie-btn':
+            if (playerModal) {
+              playerModal.data.isGoalie = !playerModal.data.isGoalie;
+              renderModals();
+            }
+            break;
           case 'add-buddy-pair-btn':
             handleAddBuddyPair();
+            break;
+          case 'add-avoid-pair-btn':
+            handleAddAvoidPair();
             break;
           case 'close-buddy-modal-btn':
           case 'cancel-buddy-modal-btn':
             buddyModalOpen = false;
+            renderModals();
+            break;
+          case 'close-bulk-modal-btn':
+          case 'cancel-bulk-modal-btn':
+            bulkImportModalOpen = false;
+            renderModals();
+            break;
+          case 'run-bulk-import-btn':
+            handleRunBulkImport();
+            break;
+          case 'close-history-modal-btn':
+          case 'cancel-history-modal-btn':
+            historyModalOpen = false;
+            renderModals();
+            break;
+          case 'log-today-att-btn':
+            handleLogTodayAttendance();
+            break;
+          case 'export-lok-csv-btn':
+            exportAttendanceHistoryCsv();
+            break;
+          case 'close-drill-modal-btn':
+          case 'cancel-drill-modal-btn':
+            customDrillModalOpen = false;
             renderModals();
             break;
           case 'ignore-shared-pkg-btn':
@@ -5749,6 +7035,21 @@
 
       modalRoot?.addEventListener('input', (e) => {
         const target = e.target;
+        if (target instanceof HTMLTextAreaElement && target.id === 'bulk-import-textarea') {
+          bulkImportText = target.value;
+          const cnt = parseBulkImportText(bulkImportText).length;
+          const prevEl = document.getElementById('bulk-preview-count');
+          const runBtn = document.getElementById('run-bulk-import-btn');
+          if (prevEl) {
+            prevEl.textContent = cnt > 0 ? `Redo att importera ${cnt} barn (markeras på plats).` : 'Klistra in minst ett namn ovan.';
+            prevEl.style.color = cnt > 0 ? 'var(--accent-emerald-dark)' : 'var(--ink-muted)';
+          }
+          if (runBtn) {
+            runBtn.disabled = cnt === 0;
+            runBtn.textContent = `Importera (${cnt})`;
+          }
+          return;
+        }
         if (!(target instanceof HTMLInputElement)) return;
         if (target.id === 'team-code-input') {
           codeInput = target.value.toUpperCase();
@@ -5757,14 +7058,24 @@
           playerModal.data.name = target.value;
         } else if (target.id === 'modal-player-ice' && playerModal) {
           playerModal.data.icePhone = target.value;
-        }
+        } else if (target.id === 'modal-player-note' && playerModal) {
+          playerModal.data.coachNote = target.value;
+        } else if (target.id === 'cd-title') customDrillDraft.title = target.value;
+        else if (target.id === 'cd-ages') customDrillDraft.ages = target.value;
+        else if (target.id === 'cd-summary') customDrillDraft.summary = target.value;
+        else if (target.id === 'cd-tip') customDrillDraft.coachTip = target.value;
       });
 
       modalRoot?.addEventListener('change', (e) => {
         const target = e.target;
         if (!(target instanceof HTMLSelectElement)) return;
-        if (target.id === 'buddy-select-a') buddyPickA = target.value;
-        else if (target.id === 'buddy-select-b') buddyPickB = target.value;
+        const slotAttr = target.getAttribute('data-buddy-slot');
+        if (slotAttr !== null) {
+          const slotIdx = Number(slotAttr);
+          if (slotIdx >= 0 && slotIdx < 4) buddyPickIds[slotIdx] = target.value;
+        } else if (target.id === 'avoid-select-a') avoidPickA = target.value;
+        else if (target.id === 'avoid-select-b') avoidPickB = target.value;
+        else if (target.id === 'cd-cat') customDrillDraft.category = target.value;
       });
 
       modalRoot?.addEventListener('submit', (e) => {
@@ -5777,13 +7088,42 @@
           return;
         }
 
+        if (form.id === 'custom-drill-form') {
+          e.preventDefault();
+          const title = (customDrillDraft.title || '').trim();
+          if (!title) return;
+          const cat = customDrillDraft.category || 'Skridsko';
+          const colors = getCategoryColors(cat);
+          const created = {
+            id: 'cd_' + Date.now(),
+            title,
+            category: cat,
+            ages: (customDrillDraft.ages || '6–14 år').trim(),
+            duration: 15,
+            badgeBg: colors.bg,
+            badgeText: colors.text,
+            summary: (customDrillDraft.summary || 'Egen sparad övning.').trim(),
+            coachTip: (customDrillDraft.coachTip || 'Fokus på fart och glädje.').trim(),
+            isCustom: true
+          };
+          state.customDrills = [created, ...(state.customDrills || [])];
+          customDrillDraft = { title: '', category: cat, ages: '7–12 år', summary: '', coachTip: '' };
+          triggerHaptic(14);
+          saveState();
+          renderApp();
+          showToast(`Övningen "${title}" lades till i banken!`);
+          return;
+        }
+
         if (form.id === 'player-modal-form') {
           e.preventDefault();
           if (!playerModal) return;
           const nameInput = document.getElementById('modal-player-name');
           const iceInput = document.getElementById('modal-player-ice');
+          const noteInput = document.getElementById('modal-player-note');
           const trimmed = (nameInput ? nameInput.value : playerModal.data.name).trim();
           const iceVal = (iceInput ? iceInput.value : (playerModal.data.icePhone || '')).trim();
+          const noteVal = (noteInput ? noteInput.value : (playerModal.data.coachNote || '')).trim();
           if (!trimmed) return;
 
           if (playerModal.mode === 'add') {
@@ -5794,6 +7134,8 @@
               level: Number(playerModal.data.level),
               experience: Number(playerModal.data.experience),
               icePhone: iceVal,
+              isGoalie: Boolean(playerModal.data.isGoalie),
+              coachNote: noteVal,
               present: true
             });
             playerModal = null;
@@ -5810,7 +7152,9 @@
                     birthYear: Number(playerModal.data.birthYear),
                     level: Number(playerModal.data.level),
                     experience: Number(playerModal.data.experience),
-                    icePhone: iceVal
+                    icePhone: iceVal,
+                    isGoalie: Boolean(playerModal.data.isGoalie),
+                    coachNote: noteVal
                   }
                 : p
             ));
@@ -5839,6 +7183,7 @@
       if (state.rinkFullscreenMode) {
         appRoot.innerHTML = renderRinkFullscreenView();
         refreshLucideIcons();
+        bindRinkCanvasPointerEvents();
         renderToast();
         renderModals();
         return;
@@ -5855,7 +7200,7 @@
       appRoot.innerHTML = `
         <div class="app-main-shell">
           ${renderHeader()}
-          <main class="app-container" style="padding-top:16px;padding-bottom:16px;">
+          <main class="app-container" style="padding-top:clamp(12px,2vw,18px);padding-bottom:18px;">
             ${stepHtml}
           </main>
           ${renderMobileBottomNav()}
@@ -5878,6 +7223,19 @@
       checkIncomingSharedUrl();
       if (incomingSharedPackage) renderModals();
     });
+
+    window.addEventListener('resize', () => {
+      if (state.rinkFullscreenMode) drawRinkStrokesOnCanvas();
+    });
+
+    // Offline-PWA: registrera Service Worker när appen körs via HTTPS eller localhost
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // Ignorera tyst om sw.js inte ligger i samma mapp
+        });
+      });
+    }
   </script>
 </body>
 </html>

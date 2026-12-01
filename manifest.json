@@ -1,0 +1,25 @@
+{
+  "name": "Isbus — Tränarverktyg i ishallen",
+  "short_name": "Isbus",
+  "description": "Närvaro med ICE-nummer, tröjgrupper med kompis-lås, taktisk 60-minuters passplan, skotträknare med SV%, skridskoslipning och stationstimer.",
+  "lang": "sv-SE",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B192C",
+  "theme_color": "#0B192C",
+  "categories": [
+    "sports",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
